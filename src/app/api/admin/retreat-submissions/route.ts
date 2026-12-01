@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { getAdminSession } from "@/lib/admin/auth";
+import { getReviewTargetWorkingDays } from "@/lib/admin/settings";
+import { addWorkingDays } from "@/lib/admin/working-days";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -32,5 +34,20 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ data, total: count ?? 0, page, limit });
+  // Review target: N working days (Mon-Fri, UK) from submission. Paused while we wait for information.
+  const days = await getReviewTargetWorkingDays();
+  const now = Date.now();
+  const rows = (data ?? []).map((r) => {
+    const open = r.status === "pending" || r.status === "registration_approved";
+    const start = new Date(r.review_clock_started_at ?? r.created_at);
+    const due = r.status === "pending" ? addWorkingDays(start, days) : null;
+    return {
+      ...r,
+      review_due_at: due ? due.toISOString() : null,
+      review_overdue: !!due && open && due.getTime() < now,
+      review_clock_paused: r.status === "awaiting_info",
+    };
+  });
+
+  return NextResponse.json({ data: rows, total: count ?? 0, page, limit, review_target_days: days });
 }

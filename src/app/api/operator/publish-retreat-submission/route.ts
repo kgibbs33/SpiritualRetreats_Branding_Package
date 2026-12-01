@@ -37,6 +37,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: msg }, { status: 400 });
     }
 
+    // Publishing now follows two-stage approval plus an active membership, which is not built yet.
+    if (process.env.ALLOW_MANUAL_PUBLISH !== "true") {
+      return NextResponse.json(
+        { error: "Publishing from a submission is switched off until final listing approval and membership activation are in place." },
+        { status: 409 }
+      );
+    }
+
     const admin = createAdminClient();
     const { data: submission, error: loadErr } = await admin
       .from("retreat_submissions")

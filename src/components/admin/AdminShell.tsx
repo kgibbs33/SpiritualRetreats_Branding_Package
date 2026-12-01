@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 const NAV = [
+  { label: "Team and activity", href: "/admin/team" },
   {label:"Operator invitations",href:"/admin/operator-invites"},
   { label: "Retreat photo slots", href: "/admin/retreat-media" },
   {

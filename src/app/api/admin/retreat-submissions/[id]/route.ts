@@ -1,89 +1,92 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 
-import { getAdminSession } from "@/lib/admin/auth";
+import { getAdminIdentity } from "@/lib/admin/auth";
+import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CACHE_TAG_RETREATS_LIST } from "@/lib/retreats/cache-tags";
-import {
-  buildSlugFromSubmission,
-  type RetreatSubmissionRow,
-} from "@/lib/retreats/publish-from-submission";
-import { retreatDetailCacheTag } from "@/lib/retreats/cache-tags";
 
 export const runtime = "nodejs";
+
+/**
+ * Stage 1 of two-stage approval (Gordana, 1 Dec 2026).
+ * NOTHING in this route publishes a retreat or sends an email. Publication
+ * only happens after final listing approval plus an activated membership,
+ * which is a later build step.
+ */
+type Action = "approve_registration" | "request_info" | "info_received" | "reject" | "reset";
+
+const RULES: Record<Action, { from: string[]; to: string; needsNote?: boolean }> = {
+  approve_registration: { from: ["pending", "awaiting_info"], to: "registration_approved" },
+  request_info: { from: ["pending", "registration_approved"], to: "awaiting_info", needsNote: true },
+  info_received: { from: ["awaiting_info"], to: "pending" },
+  reject: { from: ["pending", "awaiting_info", "registration_approved"], to: "rejected", needsNote: true },
+  reset: { from: ["rejected", "registration_approved", "awaiting_info"], to: "pending" },
+};
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!(await getAdminSession())) {
+  const who = await getAdminIdentity();
+  if (!who) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { id } = await params;
   const body = await request.json().catch(() => ({}));
-  const action: string = body?.action ?? "";
+  const raw: string = body?.action ?? "";
+  const action = (raw === "approve" ? "approve_registration" : raw) as Action;
+  const rule = RULES[action];
+  if (!rule) {
+    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  }
+  const note = typeof body?.note === "string" ? body.note.trim().slice(0, 2000) : "";
+  if (rule.needsNote && !note) {
+    return NextResponse.json({ error: "Please add a note explaining why." }, { status: 400 });
+  }
 
   const admin = createAdminClient();
-
-  if (action === "approve") {
-    const { data: submission, error: loadErr } = await admin
-      .from("retreat_submissions")
-      .select("id, retreat_title, location, start_date, end_date, description, price_range, status")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (loadErr || !submission) {
-      return NextResponse.json({ error: "Submission not found" }, { status: 404 });
-    }
-    if (submission.status === "rejected") {
-      return NextResponse.json({ error: "Cannot approve a rejected submission." }, { status: 400 });
-    }
-
-    // Slug is generated here (single source of truth) and passed into the RPC.
-    const target_slug = buildSlugFromSubmission(submission as RetreatSubmissionRow);
-
-    // Atomic publish: upsert the listing, flip the submission to approved, and
-    // write the audit event in one transaction. Any failure rolls all of it
-    // back, so we never get a half-published state.
-    const { error: rpcErr } = await admin.rpc("publish_retreat_submission", {
-      submission_id: id,
-      target_slug,
-    });
-    if (rpcErr) {
-      return NextResponse.json(
-        { error: "Publish failed. Nothing was changed." },
-        { status: 500 }
-      );
-    }
-
-    revalidateTag(CACHE_TAG_RETREATS_LIST, "max");
-    revalidateTag(retreatDetailCacheTag(target_slug), "max");
-
-    return NextResponse.json({ ok: true, slug: target_slug });
+  const { data: sub, error: loadErr } = await admin
+    .from("retreat_submissions")
+    .select("id, status")
+    .eq("id", id)
+    .maybeSingle();
+  if (loadErr || !sub) {
+    return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+  }
+  if (!rule.from.includes(sub.status)) {
+    return NextResponse.json(
+      { error: `This registration is "${sub.status}", so that action is not available.` },
+      { status: 409 }
+    );
   }
 
-  if (action === "reject") {
-    const { error } = await admin
-      .from("retreat_submissions")
-      .update({ status: "rejected" })
-      .eq("id", id);
-    if (error) {
-      return NextResponse.json({ error: "Update failed." }, { status: 500 });
-    }
-    return NextResponse.json({ ok: true });
+  const now = new Date().toISOString();
+  const patch: Record<string, unknown> = { status: rule.to, reviewed_by_name: who.name, reviewed_at: now };
+  // A new review target starts when we get the requested information back.
+  if (action === "info_received" || action === "reset") patch.review_clock_started_at = now;
+
+  // Only change the row if it is still in the status we just read (two people clicking at once).
+  const { data: updated, error } = await admin
+    .from("retreat_submissions")
+    .update(patch)
+    .eq("id", id)
+    .eq("status", sub.status)
+    .select("id");
+  if (error) {
+    return NextResponse.json({ error: "Update failed." }, { status: 500 });
+  }
+  if (!updated || updated.length === 0) {
+    return NextResponse.json({ error: "Someone else just changed this registration. Refresh and try again." }, { status: 409 });
   }
 
-  if (action === "reset") {
-    const { error } = await admin
-      .from("retreat_submissions")
-      .update({ status: "pending" })
-      .eq("id", id);
-    if (error) {
-      return NextResponse.json({ error: "Update failed." }, { status: 500 });
-    }
-    return NextResponse.json({ ok: true });
-  }
+  await logAdminAction(who, {
+    action,
+    entityType: "retreat_submission",
+    entityId: id,
+    fromStatus: sub.status,
+    toStatus: rule.to,
+    note: note || null,
+  });
 
-  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  return NextResponse.json({ ok: true, status: rule.to });
 }

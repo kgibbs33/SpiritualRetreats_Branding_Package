@@ -20,7 +20,25 @@ type Submission = {
   facilitator_notes: string | null;
   status: string;
   created_at: string;
+  review_due_at?: string | null;
+  review_overdue?: boolean;
+  review_clock_paused?: boolean;
+  reviewed_by_name?: string | null;
 };
+
+type Activity = { id: string; admin_name: string; action: string; from_status: string | null; to_status: string | null; note: string | null; created_at: string };
+
+const ACTION_LABELS: Record<string, string> = {
+  approve_registration: "Approved the registration",
+  request_info: "Asked for more information",
+  info_received: "Marked information received",
+  reject: "Declined",
+  reset: "Reset to pending",
+};
+
+function formatWhen(d: string) {
+  return new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) + " UK";
+}
 
 function formatDate(d: string) {
   return new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -38,6 +56,15 @@ function RetreatSubmissionsPageInner() {
   const [selected, setSelected] = useState<Submission | null>(null);
   const [isPending, startTransition] = useTransition();
   const [actionMsg, setActionMsg] = useState("");
+  const [note, setNote] = useState("");
+  const [activity, setActivity] = useState<Activity[]>([]);
+
+  useEffect(() => {
+    setNote("");
+    setActivity([]);
+    if (!selected) return;
+    fetch(`/api/admin/retreat-submissions/${selected.id}/activity`).then((r) => r.json()).then((j) => setActivity(j.data ?? []));
+  }, [selected]);
 
   const fetchData = useCallback((p: number, s: string) => {
     setLoading(true);
@@ -65,11 +92,11 @@ function RetreatSubmissionsPageInner() {
       const res = await fetch(`/api/admin/retreat-submissions/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, note }),
       });
       const json = await res.json();
       if (res.ok) {
-        setActionMsg(action === "approve" ? `Approved and published!${json.slug ? ` Slug: ${json.slug}` : ""}` : `Status updated to ${action}.`);
+        setActionMsg(action === "approve_registration" ? "Registration approved. It has NOT been published and no email has been sent." : "Saved.");
         setSelected(null);
         fetchData(page, statusFilter);
       } else {
@@ -80,9 +107,10 @@ function RetreatSubmissionsPageInner() {
 
   const FILTERS = [
     { label: "All", value: "all" },
-    { label: "Pending", value: "pending" },
-    { label: "Approved", value: "approved" },
-    { label: "Rejected", value: "rejected" },
+    { label: "Pending review", value: "pending" },
+    { label: "Awaiting information", value: "awaiting_info" },
+    { label: "Registration approved", value: "registration_approved" },
+    { label: "Declined", value: "rejected" },
   ];
 
   return (
@@ -140,7 +168,11 @@ function RetreatSubmissionsPageInner() {
                         ? `${item.start_date} → ${item.end_date}`
                         : item.start_date ?? "—"}
                     </td>
-                    <td className="px-5 py-3"><StatusBadge status={item.status} /></td>
+                    <td className="px-5 py-3"><StatusBadge status={item.status} />
+                      {item.review_overdue && <span className="ml-2 inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200">Overdue</span>}
+                      {item.review_clock_paused && <div className="text-xs text-muted mt-1">Review clock paused</div>}
+                      {item.review_due_at && !item.review_overdue && <div className="text-xs text-muted mt-1">Target {formatDate(item.review_due_at)}</div>}
+                    </td>
                     <td className="px-5 py-3 text-muted whitespace-nowrap">{formatDate(item.created_at)}</td>
                     <td className="px-5 py-3">
                       <button
@@ -203,33 +235,83 @@ function RetreatSubmissionsPageInner() {
               )}
             </div>
 
-            <div className="sticky bottom-0 bg-white border-t border-beige px-6 py-4 flex gap-2 flex-wrap">
-              {selected.status !== "approved" && (
-                <button
-                  onClick={() => doAction(selected.id, "approve")}
-                  disabled={isPending}
-                  className="flex-1 bg-forest text-cream py-2.5 rounded-xl text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-60"
-                >
-                  Approve & Publish
-                </button>
+            <div className="px-6 pb-4">
+              <h3 className="text-xs font-semibold text-muted uppercase tracking-wide mb-2">Activity</h3>
+              {activity.length === 0 ? (
+                <p className="text-sm text-muted">No review actions yet.</p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {activity.map((a) => (
+                    <li key={a.id}>
+                      <span className="font-medium">{a.admin_name}</span> {ACTION_LABELS[a.action] ?? a.action}
+                      <span className="text-muted"> · {formatWhen(a.created_at)}</span>
+                      {a.note && <div className="text-muted">Note: {a.note}</div>}
+                    </li>
+                  ))}
+                </ul>
               )}
-              {selected.status !== "rejected" && (
-                <button
-                  onClick={() => doAction(selected.id, "reject")}
-                  disabled={isPending}
-                  className="flex-1 bg-red-50 text-red-600 border border-red-200 py-2.5 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-60"
-                >
-                  Reject
-                </button>
+            </div>
+
+            <div className="sticky bottom-0 bg-white border-t border-beige px-6 py-4 space-y-3">
+              {(selected.status === "pending" || selected.status === "registration_approved" || selected.status === "awaiting_info") && (
+                <textarea
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Note (needed to ask for information or to decline)"
+                  rows={2}
+                  className="w-full px-3 py-2 rounded-lg border border-beige bg-cream text-sm"
+                />
               )}
-              {selected.status !== "pending" && (
-                <button
-                  onClick={() => doAction(selected.id, "reset")}
-                  disabled={isPending}
-                  className="px-4 border border-beige py-2.5 rounded-xl text-sm text-muted hover:bg-cream transition-colors disabled:opacity-60"
-                >
-                  Reset to Pending
-                </button>
+              <div className="flex gap-2 flex-wrap">
+                {(selected.status === "pending" || selected.status === "awaiting_info") && (
+                  <button
+                    onClick={() => doAction(selected.id, "approve_registration")}
+                    disabled={isPending}
+                    className="flex-1 bg-forest text-cream py-2.5 rounded-xl text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-60"
+                  >
+                    Approve registration
+                  </button>
+                )}
+                {(selected.status === "pending" || selected.status === "registration_approved") && (
+                  <button
+                    onClick={() => doAction(selected.id, "request_info")}
+                    disabled={isPending || !note.trim()}
+                    className="flex-1 bg-blue-50 text-blue-700 border border-blue-200 py-2.5 rounded-xl text-sm font-medium disabled:opacity-50"
+                  >
+                    Ask for more information
+                  </button>
+                )}
+                {selected.status === "awaiting_info" && (
+                  <button
+                    onClick={() => doAction(selected.id, "info_received")}
+                    disabled={isPending}
+                    className="flex-1 bg-blue-50 text-blue-700 border border-blue-200 py-2.5 rounded-xl text-sm font-medium disabled:opacity-60"
+                  >
+                    Information received, restart review
+                  </button>
+                )}
+                {selected.status !== "rejected" && selected.status !== "approved" && (
+                  <button
+                    onClick={() => doAction(selected.id, "reject")}
+                    disabled={isPending || !note.trim()}
+                    className="flex-1 bg-red-50 text-red-600 border border-red-200 py-2.5 rounded-xl text-sm font-medium hover:bg-red-100 transition-colors disabled:opacity-50"
+                  >
+                    Decline
+                  </button>
+                )}
+                {(selected.status === "rejected" || selected.status === "registration_approved" || selected.status === "awaiting_info") && (
+                  <button
+                    onClick={() => doAction(selected.id, "reset")}
+                    disabled={isPending}
+                    className="px-4 border border-beige py-2.5 rounded-xl text-sm text-muted hover:bg-cream transition-colors disabled:opacity-60"
+                  >
+                    Reset to pending
+                  </button>
+                )}
+              </div>
+              <p className="text-xs text-muted">Approving a registration does not publish anything and sends no email. A listing only goes live after final approval and an active membership.</p>
+              {selected.status === "approved" && (
+                <p className="text-xs text-amber-700">Approved under the old one-click flow (already published). Review it in Published Retreats.</p>
               )}
             </div>
           </div>

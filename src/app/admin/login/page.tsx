@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 export default function AdminLoginPage() {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -16,12 +17,12 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/admin/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
       if (res.ok) {
         router.push("/admin/dashboard");
       } else {
-        setError("Invalid password. Check your operator secret.");
+        setError("Email or password not recognised.");
       }
     });
   }
@@ -37,20 +38,33 @@ export default function AdminLoginPage() {
             </svg>
           </div>
           <h1 className="font-display text-2xl text-foreground">Admin Access</h1>
-          <p className="text-sm text-muted mt-1">Light Path Retreats operations panel</p>
+          <p className="text-sm text-muted mt-1">Light Path Retreats operations panel. Each team member signs in with their own account.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-beige p-6 shadow-[var(--shadow-card)]">
           <label className="block text-sm font-medium text-foreground mb-2">
-            Operator Password
+            Email
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@lightpathretreats.com"
+            required
+            autoFocus
+            autoComplete="username"
+            className="w-full px-4 py-3 mb-4 rounded-xl border border-beige bg-cream focus:outline-none focus:border-forest text-sm text-foreground placeholder:text-muted transition-colors"
+          />
+          <label className="block text-sm font-medium text-foreground mb-2">
+            Password
           </label>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your operator secret"
+            placeholder="Your password"
             required
-            autoFocus
+            autoComplete="current-password"
             className="w-full px-4 py-3 rounded-xl border border-beige bg-cream focus:outline-none focus:border-forest text-sm text-foreground placeholder:text-muted transition-colors"
           />
           {error && (

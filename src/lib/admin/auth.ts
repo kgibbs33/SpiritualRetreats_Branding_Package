@@ -2,68 +2,74 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { createAdminClient } from "@/lib/supabase/admin";
+
 export const ADMIN_COOKIE = "admin_session";
 
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
-export function getOperatorSecret(): string {
-  return process.env.OPERATOR_SECRET?.trim() ?? "";
-}
+export type AdminIdentity = {
+  id: string;
+  name: string;
+  email: string;
+  role: "owner" | "reviewer";
+};
 
 function getSessionSecret(): string {
   return process.env.SESSION_SECRET?.trim() ?? "";
 }
 
-export function signAdminSession(now = Date.now()): string {
+/** Session cookie v2: names the individual admin user. */
+export function signAdminSession(userId: string, now = Date.now()): string {
   const payload = Buffer.from(
-    JSON.stringify({ v: 1, iat: now, exp: now + SESSION_TTL_MS })
+    JSON.stringify({ v: 2, uid: userId, iat: now, exp: now + SESSION_TTL_MS })
   ).toString("base64url");
   const sig = createHmac("sha256", getSessionSecret()).update(payload).digest("base64url");
   return `${payload}.${sig}`;
 }
 
-export function verifyAdminSessionToken(token: string): boolean {
+/** Returns the user id from a valid, unexpired v2 token, else null. Old shared-password (v1) sessions are rejected. */
+export function verifyAdminSessionToken(token: string): string | null {
   const secret = getSessionSecret();
-  if (!secret) return false;
-  const dot = token.indexOf("."); // first dot: payload is everything before it, signature everything after
-  if (dot <= 0) return false;
+  if (!secret) return null;
+  const dot = token.indexOf(".");
+  if (dot <= 0) return null;
   const payload = token.slice(0, dot);
   const sig = token.slice(dot + 1);
   const expected = createHmac("sha256", secret).update(payload).digest("base64url");
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  if (!timingSafeEqual(a, b)) return false;
+  if (a.length !== b.length) return null;
+  if (!timingSafeEqual(a, b)) return null;
   try {
-    const { exp } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return typeof exp === "number" && Date.now() < exp;
+    const { v, uid, exp } = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (v !== 2 || typeof uid !== "string" || typeof exp !== "number" || Date.now() >= exp) return null;
+    return uid;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function verifyAdminPassword(password: string): boolean {
-  const secret = getOperatorSecret();
-  // Always run timingSafeEqual on same-length buffers to prevent timing oracle on
-  // length differences or missing secret. Return value anded with real conditions after.
-  const maxLen = Math.max(password.length, secret.length, 1);
-  const pwBuf = Buffer.alloc(maxLen, 0);
-  const scBuf = Buffer.alloc(maxLen, 0);
-  Buffer.from(password).copy(pwBuf);
-  Buffer.from(secret).copy(scBuf);
-  const equal = timingSafeEqual(pwBuf, scBuf);
-  return equal && !!secret && !!password && password.length === secret.length;
+/** Who is signed in. Looks the user up every time so a deactivated person loses access at once. */
+export async function getAdminIdentity(): Promise<AdminIdentity | null> {
+  const cookieStore = await cookies();
+  const uid = verifyAdminSessionToken(cookieStore.get(ADMIN_COOKIE)?.value ?? "");
+  if (!uid) return null;
+  const { data } = await createAdminClient()
+    .from("admin_users")
+    .select("id, display_name, email, role, active")
+    .eq("id", uid)
+    .maybeSingle();
+  if (!data || !data.active) return null;
+  return { id: data.id, name: data.display_name, email: data.email, role: data.role };
 }
 
 export async function getAdminSession(): Promise<boolean> {
-  const cookieStore = await cookies();
-  const session = cookieStore.get(ADMIN_COOKIE)?.value ?? "";
-  return verifyAdminSessionToken(session);
+  return (await getAdminIdentity()) !== null;
 }
 
 export async function requireAdminSession(): Promise<void> {
-  const isValid = await getAdminSession();
-  if (!isValid) {
+  if (!(await getAdminSession())) {
     redirect("/admin/login");
   }
 }
