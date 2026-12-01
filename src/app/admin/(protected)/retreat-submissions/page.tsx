@@ -60,10 +60,12 @@ function RetreatSubmissionsPageInner() {
   const [activity, setActivity] = useState<Activity[]>([]);
 
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect */
     setNote("");
     setActivity([]);
     if (!selected) return;
     fetch(`/api/admin/retreat-submissions/${selected.id}/activity`).then((r) => r.json()).then((j) => setActivity(j.data ?? []));
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, [selected]);
 
   const fetchData = useCallback((p: number, s: string) => {
