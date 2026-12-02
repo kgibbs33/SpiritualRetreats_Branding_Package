@@ -24,6 +24,6 @@ export async function POST(req: Request) {
     .eq("status", "registration_approved")
     .select("id");
   if (!moved?.length) return reply({ error: "This listing was already submitted." }, 409);
-  await admin.from("admin_audit_log").insert({ actor_name: "Leader (secure link)", action: "listing_submitted", entity_type: "retreat_submission", entity_id: t.submissionId, from_status: "registration_approved", to_status: "listing_submitted" });
+  await admin.from("admin_audit_log").insert({ admin_name: "Leader (secure link)", action: "listing_submitted", entity_type: "retreat_submission", entity_id: t.submissionId, from_status: "registration_approved", to_status: "listing_submitted" });
   return reply({ ok: true, message: "Submitted for final review. Nothing is published yet. The team aims to review within 5 working days." }, 201);
 }
