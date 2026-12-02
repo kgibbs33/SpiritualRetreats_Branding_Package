@@ -40,6 +40,30 @@ CREATE TABLE IF NOT EXISTS public.listing_memberships (
 );
 ALTER TABLE public.listing_memberships ENABLE ROW LEVEL SECURITY;
 
+-- Secure links for leaders (professional account + membership step). Only the SHA-256 of the token is stored.
+CREATE TABLE IF NOT EXISTS public.leader_access_tokens (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  submission_id uuid NOT NULL REFERENCES public.retreat_submissions(id),
+  purpose text NOT NULL CHECK (purpose IN ('account','membership')),
+  token_hash text NOT NULL UNIQUE CHECK (length(token_hash) = 64),
+  expires_at timestamptz NOT NULL,
+  revoked_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_leader_tokens_submission ON public.leader_access_tokens (submission_id, purpose);
+ALTER TABLE public.leader_access_tokens ENABLE ROW LEVEL SECURITY;
+
+-- The detailed listing a leader prepares after registration approval.
+CREATE TABLE IF NOT EXISTS public.listing_drafts (
+  submission_id uuid PRIMARY KEY REFERENCES public.retreat_submissions(id),
+  details jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  submitted_at timestamptz,
+  membership_terms_accepted_at timestamptz,
+  membership_terms_version text
+);
+ALTER TABLE public.listing_drafts ENABLE ROW LEVEL SECURITY;
+
 -- 2) Individual admin accounts
 CREATE TABLE IF NOT EXISTS public.admin_users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

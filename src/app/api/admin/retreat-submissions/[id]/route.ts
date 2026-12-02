@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { getAdminIdentity } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { FOUNDING_DEADLINE_ISO, FOUNDING_LIMIT } from "@/lib/founding-offer";
-import { upsertPublishedRetreatFromSubmission, type RetreatSubmissionRow } from "@/lib/retreats/publish-from-submission";
+import { ActivationError, activateFoundingMembership } from "@/lib/leader/activation";
+import { createLeaderToken } from "@/lib/leader/tokens";
+import { registrationApprovedEmail, listingApprovedEmail } from "@/lib/mail/approval-templates";
 
 export const runtime = "nodejs";
 
@@ -68,39 +69,17 @@ export async function PATCH(
 
   let publishNote = "";
   let finalStatus = rule.to;
+  const extra: Record<string, unknown> = {};
   if (action === "activate_founding") {
-    const { data: full } = await admin
-      .from("retreat_submissions")
-      .select("id, retreat_title, location, start_date, end_date, description, price_range, status, category, created_at")
-      .eq("id", id)
-      .single();
-    if (!full) return NextResponse.json({ error: "Submission not found" }, { status: 404 });
-    // Eligible: registered before the deadline and within the first 500 non-declined registrations by registration date.
-    const { count: earlier } = await admin
-      .from("retreat_submissions")
-      .select("id", { count: "exact", head: true })
-      .lt("created_at", FOUNDING_DEADLINE_ISO)
-      .neq("status", "rejected")
-      .lte("created_at", full.created_at);
-    const eligible = full.created_at < FOUNDING_DEADLINE_ISO && (earlier ?? 0) <= FOUNDING_LIMIT;
-    if (!eligible) {
-      return NextResponse.json({ error: "This registration is not eligible for the Founding Offer." }, { status: 400 });
-    }
-    const { error: mErr } = await admin.from("listing_memberships").upsert(
-      { submission_id: id, plan: "bronze", kind: "founding_free", status: "active", activated_by_name: who.name, ends_at: "2027-12-31T23:59:59Z" },
-      { onConflict: "submission_id" }
-    );
-    if (mErr) return NextResponse.json({ error: "Could not record the membership." }, { status: 500 });
-    // Publication only happens here (final approval + active membership), and only when the switch is on.
-    if (process.env.PUBLISH_FROM_APPROVAL_ENABLED === "true") {
-      await upsertPublishedRetreatFromSubmission(admin, full as RetreatSubmissionRow);
-      finalStatus = "live";
-      publishNote = "Listing published.";
-    } else {
-      publishNote = "Publishing switch is off, so nothing was published.";
+    try {
+      const r = await activateFoundingMembership(admin, id, who.name);
+      await logAdminAction(who, { action, entityType: "retreat_submission", entityId: id, fromStatus: sub.status, toStatus: r.status, note: [note, r.note].filter(Boolean).join(" ") || null });
+      return NextResponse.json({ ok: true, status: r.status, note: r.note });
+    } catch (e) {
+      if (e instanceof ActivationError) return NextResponse.json({ error: e.message }, { status: e.status });
+      throw e;
     }
   }
-
   const now = new Date().toISOString();
   const patch: Record<string, unknown> = { status: finalStatus, reviewed_by_name: who.name, reviewed_at: now };
   // A new review target starts when we get the requested information back.
@@ -129,5 +108,20 @@ export async function PATCH(
     note: [note, publishNote].filter(Boolean).join(" ") || null,
   });
 
-  return NextResponse.json({ ok: true, status: finalStatus, note: publishNote || undefined });
+  // Secure links for the leader. The emails are drafted but NOT sent (dry run) until Gordana approves the wording.
+  const origin = new URL(request.url).origin;
+  if (action === "approve_registration" || action === "approve_listing") {
+    const { data: person } = await admin.from("retreat_submissions").select("contact_name, email, retreat_title").eq("id", id).single();
+    const purpose = action === "approve_registration" ? "account" : "membership";
+    const token = await createLeaderToken(id, purpose);
+    const url = `${origin}/${purpose === "account" ? "leader" : "membership"}#${token}`;
+    extra.leaderLink = { purpose, url };
+    if (person) {
+      const mail = action === "approve_registration"
+        ? registrationApprovedEmail({ name: person.contact_name, retreatTitle: person.retreat_title, accountUrl: url })
+        : listingApprovedEmail({ name: person.contact_name, retreatTitle: person.retreat_title, membershipUrl: url, founding: true });
+      extra.emailDraft = { to: person.email, subject: mail.subject, sent: false };
+    }
+  }
+  return NextResponse.json({ ok: true, status: finalStatus, note: publishNote || undefined, ...extra });
 }
