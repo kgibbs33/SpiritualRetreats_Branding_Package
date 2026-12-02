@@ -13,6 +13,9 @@ const LABELS: Record<string, string> = {
   reject: "Declined",
   reset: "Reset to pending",
   add_admin_user: "Added a team member",
+  admin_setup_link: "Made a set-password link for",
+  change_admin_email: "Changed an account email",
+  set_password: "Set their password",
   enable_admin_user: "Switched an account on",
   disable_admin_user: "Switched an account off",
 };
@@ -26,7 +29,8 @@ export default function TeamPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [log, setLog] = useState<Entry[]>([]);
   const [msg, setMsg] = useState("");
-  const [form, setForm] = useState({ display_name: "", email: "", password: "", role: "reviewer" });
+  const [form, setForm] = useState({ display_name: "", email: "", role: "reviewer" });
+  const [link, setLink] = useState("");
 
   const load = useCallback(() => {
     fetch("/api/admin/team").then((r) => r.json()).then((j) => {
@@ -42,6 +46,7 @@ export default function TeamPage() {
     const res = await fetch("/api/admin/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const j = await res.json();
     setMsg(res.ok ? "Saved." : `Error: ${j.error}`);
+    if (res.ok && j.setupLink) setLink(j.setupLink);
     if (res.ok) load();
     return res.ok;
   }
@@ -50,6 +55,12 @@ export default function TeamPage() {
   return (
     <AdminShell title="Team and activity" subtitle="Individual admin logins and who did what">
       {msg && <div className="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">{msg}</div>}
+      {link && (
+        <div className="mb-4 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-sm break-all">
+          <div className="font-medium mb-1">One-time set-password link (shown once, works for 72 hours, single use). Send it to the person yourself, not in a group chat:</div>
+          <code>{link}</code>
+        </div>
+      )}
       <div className="bg-white rounded-2xl border border-beige overflow-hidden mb-6">
         <table className="w-full text-sm">
           <thead><tr className="border-b border-beige bg-cream/50 text-left text-xs uppercase text-muted">
@@ -63,6 +74,12 @@ export default function TeamPage() {
                 <td className="px-5 py-3 capitalize">{u.role}</td>
                 <td className="px-5 py-3 text-muted">{u.last_login_at ? when(u.last_login_at) : "Never"}</td>
                 <td className="px-5 py-3 text-right">
+                  {me?.role === "owner" && (
+                    <>
+                    <button className="text-xs text-forest hover:underline mr-3" onClick={() => { setLink(""); post({ action: "setup_link", id: u.id }); }}>Set-password link</button>
+                    <button className="text-xs text-forest hover:underline mr-3" onClick={() => { const e = prompt("New email for " + u.display_name, u.email); if (e && e !== u.email) post({ action: "change_email", id: u.id, email: e }); }}>Change email</button>
+                    </>
+                  )}
                   {me?.role === "owner" && me.id !== u.id && (
                     <button className="text-xs text-forest hover:underline" onClick={() => post({ action: "set_active", id: u.id, active: !u.active })}>
                       {u.active ? "Switch off" : "Switch on"}
@@ -78,12 +95,11 @@ export default function TeamPage() {
       {me?.role === "owner" && (
         <form
           className="bg-white rounded-2xl border border-beige p-5 mb-6 grid gap-3 sm:grid-cols-2"
-          onSubmit={async (e) => { e.preventDefault(); if (await post({ action: "add", ...form })) setForm({ display_name: "", email: "", password: "", role: "reviewer" }); }}
+          onSubmit={async (e) => { e.preventDefault(); if (await post({ action: "add", ...form })) setForm({ display_name: "", email: "", role: "reviewer" }); }}
         >
           <h2 className="sm:col-span-2 font-semibold">Add a team member</h2>
           <input className={input} placeholder="Name" value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} required />
           <input className={input} type="email" placeholder="Their own email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
-          <input className={input} type="password" autoComplete="new-password" placeholder="Starting password (12+ characters)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required minLength={12} />
           <select className={input} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
             <option value="reviewer">Reviewer (can review and approve)</option>
             <option value="owner">Owner (can also manage the team)</option>

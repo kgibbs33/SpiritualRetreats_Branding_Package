@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { getAdminIdentity } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
-import { hashPassword } from "@/lib/admin/passwords";
+import { createSetupToken } from "@/lib/admin/setup-tokens";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -34,26 +34,46 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const admin = createAdminClient();
 
+  const origin = new URL(request.url).origin;
+  // No password is ever typed by an owner. The account starts with an unusable password and the person sets their own through a one-time link.
   if (body?.action === "add") {
     const email = String(body.email ?? "").trim().toLowerCase();
     const name = String(body.display_name ?? "").trim().slice(0, 80);
-    const password = String(body.password ?? "");
     const role = body.role === "owner" ? "owner" : "reviewer";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !name) {
       return NextResponse.json({ error: "Enter a name and a valid email." }, { status: 400 });
     }
-    if (password.length < 12) {
-      return NextResponse.json({ error: "Starting password must be at least 12 characters." }, { status: 400 });
-    }
     const { data, error } = await admin
       .from("admin_users")
-      .insert({ email, display_name: name, role, password_hash: hashPassword(password), must_change_password: true })
+      .insert({ email, display_name: name, role, password_hash: "!", must_change_password: true })
       .select("id")
       .single();
     if (error) {
       return NextResponse.json({ error: error.code === "23505" ? "That email already has an account." : "Could not add the user." }, { status: 400 });
     }
     await logAdminAction(who, { action: "add_admin_user", entityType: "admin_user", entityId: data.id, note: `${name} (${role})` });
+    const token = await createSetupToken(data.id);
+    return NextResponse.json({ ok: true, setupLink: `${origin}/admin/set-password#${token}` });
+  }
+
+  if (body?.action === "setup_link") {
+    const id = String(body.id ?? "");
+    const { data: u } = await admin.from("admin_users").select("id, display_name").eq("id", id).maybeSingle();
+    if (!u) return NextResponse.json({ error: "Not found." }, { status: 404 });
+    const token = await createSetupToken(u.id);
+    await logAdminAction(who, { action: "admin_setup_link", entityType: "admin_user", entityId: u.id, note: u.display_name });
+    return NextResponse.json({ ok: true, setupLink: `${origin}/admin/set-password#${token}` });
+  }
+
+  if (body?.action === "change_email") {
+    const id = String(body.id ?? "");
+    const email = String(body.email ?? "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
+    const { data: u } = await admin.from("admin_users").select("email").eq("id", id).maybeSingle();
+    if (!u) return NextResponse.json({ error: "Not found." }, { status: 404 });
+    const { error } = await admin.from("admin_users").update({ email }).eq("id", id);
+    if (error) return NextResponse.json({ error: error.code === "23505" ? "That email already has an account." : "Update failed." }, { status: 400 });
+    await logAdminAction(who, { action: "change_admin_email", entityType: "admin_user", entityId: id, note: `${u.email} to ${email}` });
     return NextResponse.json({ ok: true });
   }
 
