@@ -19,13 +19,26 @@ END $$;
 
 ALTER TABLE public.retreat_submissions
   ADD CONSTRAINT retreat_submissions_status_check
-  CHECK (status IN ('pending','registration_approved','awaiting_info','rejected','approved'));
+  CHECK (status IN ('pending','registration_approved','awaiting_info','listing_submitted','listing_approved','membership_active','live','rejected','approved'));
 -- 'approved' is kept only for rows approved under the old one-click flow.
 
 ALTER TABLE public.retreat_submissions
   ADD COLUMN IF NOT EXISTS review_clock_started_at timestamptz,
   ADD COLUMN IF NOT EXISTS reviewed_by_name text,
   ADD COLUMN IF NOT EXISTS reviewed_at timestamptz;
+
+-- Memberships: one per listing. Founding = free Bronze for 2027 (Leader Terms 5.8).
+CREATE TABLE IF NOT EXISTS public.listing_memberships (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  submission_id uuid NOT NULL UNIQUE REFERENCES public.retreat_submissions(id),
+  plan text NOT NULL DEFAULT 'bronze' CHECK (plan IN ('bronze','silver','gold')),
+  kind text NOT NULL CHECK (kind IN ('founding_free','monthly','annual')),
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','ended')),
+  activated_at timestamptz NOT NULL DEFAULT now(),
+  activated_by_name text,
+  ends_at timestamptz
+);
+ALTER TABLE public.listing_memberships ENABLE ROW LEVEL SECURITY;
 
 -- 2) Individual admin accounts
 CREATE TABLE IF NOT EXISTS public.admin_users (

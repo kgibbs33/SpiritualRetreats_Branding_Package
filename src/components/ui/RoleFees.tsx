@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { FoundingCounter } from "@/components/ui/FoundingCounter";
 export function PlannerFees() {
   return <section className="mt-12 space-y-5 rounded-2xl border border-stone-200 bg-[#f6f5ee] p-6 sm:p-8">
-    <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#104c3b]">Planner membership & fees</h2>
-    <p className="text-sm text-stone-500">All fees are in euros, before any applicable tax. Prices follow the Retreat Planner Terms, version 1.0.</p>
+    <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#104c3b]">Retreat Leader membership & fees</h2>
+    <p className="text-sm text-stone-500">All fees are in euros, before any applicable tax. Prices follow the Retreat Leader Terms, version 1.0 (30 November 2026).</p>
     <div className="grid gap-4 sm:grid-cols-3">
       <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Bronze · per listing</h3><p className="mt-2 text-xl text-[#104c3b]">€12.22 / month</p><p>or €122.22 / year</p><p className="mt-3 text-sm text-stone-500">Yearly membership is non-refundable.</p></div>
-      <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Silver</h3><p className="mt-2 text-[#104c3b]">Price awaiting confirmation</p><p className="mt-3 text-sm text-stone-500">More promotion, billed monthly instead of Bronze. Not available to purchase yet.</p></div>
-      <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Gold</h3><p className="mt-2 text-[#104c3b]">Price awaiting confirmation</p><p className="mt-3 text-sm text-stone-500">More promotion, billed monthly instead of Bronze. Not available to purchase yet.</p></div>
+      <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Silver</h3><p className="mt-2 text-xl text-[#104c3b]">€49.99 / month</p><p className="mt-3 text-sm text-stone-500">More promotion, paid instead of Bronze, not on top of it. Not available to buy until its services are ready.</p></div>
+      <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Gold</h3><p className="mt-2 text-xl text-[#104c3b]">€129.99 / month</p><p className="mt-3 text-sm text-stone-500">More promotion, paid instead of Bronze, not on top of it. Not available to buy until its services are ready.</p></div>
     </div>
+    <FoundingCounter />
     <p><strong>Founding offer:</strong> the first 500 retreat listings registered before 31 December 2026 receive Bronze free throughout 2027. Silver and Gold are paid from the start. The 15% booking commission still applies. Bronze charges start in 2028, with at least 30 days' notice.</p>
     <ul className="list-disc space-y-3 pl-5 text-sm leading-6">
       <li><strong>Commission:</strong> 15% of the full ticket price for every place booked through the platform, taken from the first guest payment. Stripe card and currency fees are separate, at Stripe's rates.</li>
@@ -19,7 +21,7 @@ export function PlannerFees() {
     </ul>
     <p className="rounded-xl bg-white p-4 text-sm leading-6"><strong>Illustration:</strong> €3,000 ticket, €1,200 retainer, €450 commission. Assuming 4.5% card costs solely for this example, Stripe fees are €54 and €696 stays in the planner's Stripe account. The planner collects the €1,800 balance directly. Actual Stripe fees vary.</p>
     <p className="text-sm text-stone-500">These are the agreed commercial terms. Checkout, Stripe Connect and recurring billing are not live on this preview. No card is collected or payment taken by these forms.</p>
-    <Link href="/terms/retreat-planners" className="inline-block text-sm text-[#104c3b] underline">Read the full Retreat Planner Terms</Link>
+    <Link href="/terms/retreat-planners" className="inline-block text-sm text-[#104c3b] underline">Read the full Retreat Leader Terms</Link>
   </section>;
 }
 export function VenueFees(){return <section className="mt-12 space-y-5 rounded-2xl border border-stone-200 bg-[#f6f5ee] p-6 sm:p-8"><h2 className="font-[family-name:var(--font-display)] text-3xl text-[#104c3b]">Venue membership</h2><p>No commission or booking fee. Membership is yearly only, paid in advance. All amounts are before any applicable tax.</p><div className="grid gap-4 sm:grid-cols-3">{[["Bronze","€199 / year","One venue"],["Silver","€499 / year","One venue, with more promotion"],["Gold","€1,190 / year","Up to five approved venues"]].map(([name,price,detail])=><div key={name} className="rounded-xl bg-white p-5"><h3 className="font-semibold">{name}</h3><p className="my-2 text-xl text-[#104c3b]">{price}</p><p className="text-sm text-stone-600">{detail}</p></div>)}</div><p><strong>Founding offer:</strong> the first 100 approved venues receive Bronze free until 31 March 2027. The offer closes when 100 venues are approved or on 31 March 2027, whichever comes first. Silver and Gold are paid at full price from the start.</p><p className="text-sm leading-6">The terms provide for a first Bronze payment on 1 April 2027, a reminder by 15 February 2027 and cancellation free of charge by 1 March 2027. Yearly membership renews automatically, with a reminder at least 45 days before renewal. Cancel or downgrade at least 30 days before renewal. Memberships are non-refundable. Upgrades cost the difference for the rest of the membership year.</p><p className="text-sm text-stone-500">Preview only: card collection and recurring membership billing are not live. No payment is taken by the application form.</p><Link href="/terms/venues" className="inline-block text-sm text-[#104c3b] underline">Read the full Venue Terms</Link></section>}

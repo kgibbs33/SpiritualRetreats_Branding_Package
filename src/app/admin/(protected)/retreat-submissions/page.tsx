@@ -34,6 +34,9 @@ const ACTION_LABELS: Record<string, string> = {
   info_received: "Marked information received",
   reject: "Declined",
   reset: "Reset to pending",
+  listing_submitted: "Marked the detailed listing as submitted",
+  approve_listing: "Gave final approval to the listing",
+  activate_founding: "Activated the Founding Membership",
 };
 
 function formatWhen(d: string) {
@@ -98,7 +101,7 @@ function RetreatSubmissionsPageInner() {
       });
       const json = await res.json();
       if (res.ok) {
-        setActionMsg(action === "approve_registration" ? "Registration approved. It has NOT been published and no email has been sent." : "Saved.");
+        setActionMsg(action === "approve_registration" ? "Registration approved. It has NOT been published and no email has been sent." : `Saved.${json.note ? " " + json.note : ""}`);
         setSelected(null);
         fetchData(page, statusFilter);
       } else {
@@ -112,6 +115,10 @@ function RetreatSubmissionsPageInner() {
     { label: "Pending review", value: "pending" },
     { label: "Awaiting information", value: "awaiting_info" },
     { label: "Registration approved", value: "registration_approved" },
+    { label: "Listing submitted", value: "listing_submitted" },
+    { label: "Listing approved", value: "listing_approved" },
+    { label: "Membership active", value: "membership_active" },
+    { label: "Live", value: "live" },
     { label: "Declined", value: "rejected" },
   ];
 
@@ -255,7 +262,7 @@ function RetreatSubmissionsPageInner() {
             </div>
 
             <div className="sticky bottom-0 bg-white border-t border-beige px-6 py-4 space-y-3">
-              {(selected.status === "pending" || selected.status === "registration_approved" || selected.status === "awaiting_info") && (
+              {(["pending","registration_approved","awaiting_info","listing_submitted","listing_approved"].includes(selected.status)) && (
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -283,6 +290,21 @@ function RetreatSubmissionsPageInner() {
                     Ask for more information
                   </button>
                 )}
+                {selected.status === "registration_approved" && (
+                  <button onClick={() => doAction(selected.id, "listing_submitted")} disabled={isPending} className="flex-1 bg-blue-50 text-blue-700 border border-blue-200 py-2.5 rounded-xl text-sm font-medium disabled:opacity-60">
+                    Detailed listing submitted
+                  </button>
+                )}
+                {selected.status === "listing_submitted" && (
+                  <button onClick={() => doAction(selected.id, "approve_listing")} disabled={isPending} className="flex-1 bg-forest text-cream py-2.5 rounded-xl text-sm font-medium disabled:opacity-60">
+                    Final approval of listing
+                  </button>
+                )}
+                {selected.status === "listing_approved" && (
+                  <button onClick={() => doAction(selected.id, "activate_founding")} disabled={isPending} className="flex-1 bg-forest text-cream py-2.5 rounded-xl text-sm font-medium disabled:opacity-60">
+                    Activate Founding Membership
+                  </button>
+                )}
                 {selected.status === "awaiting_info" && (
                   <button
                     onClick={() => doAction(selected.id, "info_received")}
@@ -292,7 +314,7 @@ function RetreatSubmissionsPageInner() {
                     Information received, restart review
                   </button>
                 )}
-                {selected.status !== "rejected" && selected.status !== "approved" && (
+                {!["rejected","approved","live","membership_active"].includes(selected.status) && (
                   <button
                     onClick={() => doAction(selected.id, "reject")}
                     disabled={isPending || !note.trim()}
@@ -311,7 +333,7 @@ function RetreatSubmissionsPageInner() {
                   </button>
                 )}
               </div>
-              <p className="text-xs text-muted">Approving a registration does not publish anything and sends no email. A listing only goes live after final approval and an active membership.</p>
+              <p className="text-xs text-muted">Approving a registration does not publish anything and sends no email. A listing only goes live after final approval and an active membership, and only when the publishing switch is on.</p>
               {selected.status === "approved" && (
                 <p className="text-xs text-amber-700">Approved under the old one-click flow (already published). Review it in Published Retreats.</p>
               )}

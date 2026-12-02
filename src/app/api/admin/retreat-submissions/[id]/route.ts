@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { getAdminIdentity } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { FOUNDING_DEADLINE_ISO, FOUNDING_LIMIT } from "@/lib/founding-offer";
+import { upsertPublishedRetreatFromSubmission, type RetreatSubmissionRow } from "@/lib/retreats/publish-from-submission";
 
 export const runtime = "nodejs";
 
@@ -12,14 +14,18 @@ export const runtime = "nodejs";
  * only happens after final listing approval plus an activated membership,
  * which is a later build step.
  */
-type Action = "approve_registration" | "request_info" | "info_received" | "reject" | "reset";
+type Action = "approve_registration" | "request_info" | "info_received" | "reject" | "reset" | "listing_submitted" | "approve_listing" | "activate_founding";
 
 const RULES: Record<Action, { from: string[]; to: string; needsNote?: boolean }> = {
   approve_registration: { from: ["pending", "awaiting_info"], to: "registration_approved" },
   request_info: { from: ["pending", "registration_approved"], to: "awaiting_info", needsNote: true },
   info_received: { from: ["awaiting_info"], to: "pending" },
-  reject: { from: ["pending", "awaiting_info", "registration_approved"], to: "rejected", needsNote: true },
+  reject: { from: ["pending", "awaiting_info", "registration_approved", "listing_submitted", "listing_approved"], to: "rejected", needsNote: true },
   reset: { from: ["rejected", "registration_approved", "awaiting_info"], to: "pending" },
+  // Stage 2: the leader submits the detailed listing (marked here until leader accounts exist), then final approval, then membership.
+  listing_submitted: { from: ["registration_approved"], to: "listing_submitted" },
+  approve_listing: { from: ["listing_submitted"], to: "listing_approved" },
+  activate_founding: { from: ["listing_approved"], to: "membership_active" },
 };
 
 export async function PATCH(
@@ -60,8 +66,43 @@ export async function PATCH(
     );
   }
 
+  let publishNote = "";
+  let finalStatus = rule.to;
+  if (action === "activate_founding") {
+    const { data: full } = await admin
+      .from("retreat_submissions")
+      .select("id, retreat_title, location, start_date, end_date, description, price_range, status, category, created_at")
+      .eq("id", id)
+      .single();
+    if (!full) return NextResponse.json({ error: "Submission not found" }, { status: 404 });
+    // Eligible: registered before the deadline and within the first 500 non-declined registrations by registration date.
+    const { count: earlier } = await admin
+      .from("retreat_submissions")
+      .select("id", { count: "exact", head: true })
+      .lt("created_at", FOUNDING_DEADLINE_ISO)
+      .neq("status", "rejected")
+      .lte("created_at", full.created_at);
+    const eligible = full.created_at < FOUNDING_DEADLINE_ISO && (earlier ?? 0) <= FOUNDING_LIMIT;
+    if (!eligible) {
+      return NextResponse.json({ error: "This registration is not eligible for the Founding Offer." }, { status: 400 });
+    }
+    const { error: mErr } = await admin.from("listing_memberships").upsert(
+      { submission_id: id, plan: "bronze", kind: "founding_free", status: "active", activated_by_name: who.name, ends_at: "2027-12-31T23:59:59Z" },
+      { onConflict: "submission_id" }
+    );
+    if (mErr) return NextResponse.json({ error: "Could not record the membership." }, { status: 500 });
+    // Publication only happens here (final approval + active membership), and only when the switch is on.
+    if (process.env.PUBLISH_FROM_APPROVAL_ENABLED === "true") {
+      await upsertPublishedRetreatFromSubmission(admin, full as RetreatSubmissionRow);
+      finalStatus = "live";
+      publishNote = "Listing published.";
+    } else {
+      publishNote = "Publishing switch is off, so nothing was published.";
+    }
+  }
+
   const now = new Date().toISOString();
-  const patch: Record<string, unknown> = { status: rule.to, reviewed_by_name: who.name, reviewed_at: now };
+  const patch: Record<string, unknown> = { status: finalStatus, reviewed_by_name: who.name, reviewed_at: now };
   // A new review target starts when we get the requested information back.
   if (action === "info_received" || action === "reset") patch.review_clock_started_at = now;
 
@@ -84,9 +125,9 @@ export async function PATCH(
     entityType: "retreat_submission",
     entityId: id,
     fromStatus: sub.status,
-    toStatus: rule.to,
-    note: note || null,
+    toStatus: finalStatus,
+    note: [note, publishNote].filter(Boolean).join(" ") || null,
   });
 
-  return NextResponse.json({ ok: true, status: rule.to });
+  return NextResponse.json({ ok: true, status: finalStatus, note: publishNote || undefined });
 }
