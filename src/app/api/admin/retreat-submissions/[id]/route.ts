@@ -4,6 +4,7 @@ import { getAdminIdentity } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ActivationError, activateFoundingMembership } from "@/lib/leader/activation";
+import { getFoundingEligibility } from "@/lib/founding-offer";
 import { createLeaderToken } from "@/lib/leader/tokens";
 import { registrationApprovedEmail, listingApprovedEmail } from "@/lib/mail/approval-templates";
 
@@ -119,7 +120,7 @@ export async function PATCH(
     if (person) {
       const mail = action === "approve_registration"
         ? registrationApprovedEmail({ name: person.contact_name, retreatTitle: person.retreat_title, accountUrl: url })
-        : listingApprovedEmail({ name: person.contact_name, retreatTitle: person.retreat_title, membershipUrl: url, founding: true });
+        : listingApprovedEmail({ name: person.contact_name, retreatTitle: person.retreat_title, membershipUrl: url, founding: (await getFoundingEligibility(id)).eligible });
       extra.emailDraft = { to: person.email, subject: mail.subject, sent: false };
     }
   }

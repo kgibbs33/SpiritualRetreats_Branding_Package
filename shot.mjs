@@ -1,0 +1,15 @@
+import { chromium } from 'playwright';
+const U="https://lightpathretreats.com";
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const pg=await b.newPage({viewport:{width:1100,height:900}});
+await pg.goto(U+"/booking-preview/walkthrough"); await pg.screenshot({path:"/downloads/live-w1-walkthrough.png"});
+await pg.click("text=Start the demo booking"); await pg.waitForURL("**/booking-preview");
+await pg.fill("input[placeholder='First name']","Gordana"); await pg.fill("input[placeholder='Last name']","Test");
+await pg.fill("input[placeholder='Email address']","gordana@example.invalid"); await pg.fill("input[placeholder^='Telephone']","+44 7700 900000");
+await pg.screenshot({path:"/downloads/live-w2-details.png"});
+await pg.click("text=Continue to review"); await pg.waitForTimeout(500);
+for (const c of (await pg.locator("input[type=checkbox]").all()).slice(0,3)) await c.check();
+await pg.screenshot({path:"/downloads/live-w3-review.png",fullPage:true});
+await pg.click("text=Complete my free test booking"); await pg.waitForURL("**/confirmation"); await pg.waitForTimeout(2500);
+await pg.screenshot({path:"/downloads/live-w4-thankyou.png",fullPage:true});
+await b.close();
