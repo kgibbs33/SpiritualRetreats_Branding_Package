@@ -32,7 +32,10 @@ export function guestConfirmationEmail(d: BookingEmailData) {
   const c = d.currency;
   const full = d.plan.mode === "full";
   const subject = "Your retreat is confirmed: your next chapter begins";
-  const window = d.plan.windowClosesAt
+  const isFree = d.plan.totalMinor === 0;
+  const window = isFree
+    ? "This demo retreat is free, so nothing was charged and there is nothing to refund."
+    : d.plan.windowClosesAt
     ? `You can cancel for a partial refund until ${fmtDateTime(d.plan.windowClosesAt)}. After that time your payment is not refundable under the booking terms.`
     : "The whole amount is non-refundable from the moment you book.";
   const html = wrapBrandedEmail(`
@@ -47,9 +50,9 @@ export function guestConfirmationEmail(d: BookingEmailData) {
     ${sectionTitle("YOUR PAYMENT CONFIRMATION")}
     <table style="font-size:14px;border-collapse:collapse;">
       ${row("Total retreat price", money(d.plan.totalMinor, c))}
-      ${full ? row("Payment received", money(d.plan.payTodayMinor, c)) + row("Remaining retreat balance", money(0, c)) + row("Payment status", "Paid in full.") : row("40% booking payment received", money(d.plan.payTodayMinor, c)) + row("Remaining balance", money(d.plan.balanceMinor, c))}
+      ${full ? row("Payment received", money(d.plan.payTodayMinor, c)) + row("Remaining retreat balance", money(0, c)) + row("Payment status", isFree ? "Free demo, nothing charged." : "Paid in full.") : row("40% booking payment received", money(d.plan.payTodayMinor, c)) + row("Remaining balance", money(d.plan.balanceMinor, c))}
     </table>
-    ${full ? "<p>Your retreat booking has been paid in full.</p>" : "<p>Your booking payment forms part of your total retreat price.</p>"}
+    ${isFree ? "<p>This demo retreat is free, so no payment was needed.</p>" : full ? "<p>Your retreat booking has been paid in full.</p>" : "<p>Your booking payment forms part of your total retreat price.</p>"}
     <p>${e(window)}</p>
     ${primaryButtonHtml(d.termsUrl, "View Booking & Cancellation Terms")}
     ${full ? "" : `${sectionTitle("YOUR REMAINING BALANCE")}<p>Your remaining balance will be collected directly by your Retreat Leader according to the following payment arrangements: ${e(d.balanceSchedule)}</p><p>Your Retreat Leader will provide the necessary payment instructions.</p>`}

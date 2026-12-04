@@ -17,7 +17,7 @@ export function getPublicBaseUrl(): string {
   const raw =
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
     process.env.APP_URL?.trim() ||
-    "https://localhost";
+    "https://lightpathretreats.com";
   return raw.replace(/\/+$/, "");
 }
 
