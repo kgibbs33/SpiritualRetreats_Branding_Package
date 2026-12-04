@@ -18,10 +18,11 @@ export function BookingFlow() {
   const [marketing, setMarketing] = useState(false);
   const [bookedOn, setBookedOn] = useState("2026-12-04");
   const [fullOnly, setFullOnly] = useState(false);
+  const [free, setFree] = useState(true);
 
   const plan = useMemo(
-    () => planPayment({ totalMinor: R.pricePerPersonMinor * f.guests, start: R.start, booked: new Date(bookedOn + "T12:00:00Z"), fullPaymentOnly: fullOnly }),
-    [f.guests, bookedOn, fullOnly]
+    () => planPayment({ totalMinor: free ? 0 : R.pricePerPersonMinor * f.guests, start: R.start, booked: new Date(bookedOn + "T12:00:00Z"), fullPaymentOnly: fullOnly }),
+    [f.guests, bookedOn, fullOnly, free]
   );
   const c = R.currency;
 
@@ -35,7 +36,7 @@ export function BookingFlow() {
   function pay() {
     if (!terms || !insurance || !adult) return setErr("Please tick the three confirmations to continue.");
     // TEST MODE: nothing is charged and nothing is stored. The confirmation page reads this from the browser only.
-    sessionStorage.setItem("lp-booking-test", JSON.stringify({ f, plan: { ...plan, windowClosesAt: plan.windowClosesAt?.toISOString() ?? null }, bookedOn }));
+    sessionStorage.setItem("lp-booking-test", JSON.stringify({ f, plan: { ...plan, windowClosesAt: plan.windowClosesAt?.toISOString() ?? null }, bookedOn, free }));
     router.push("/booking-preview/confirmation");
   }
 
@@ -102,7 +103,7 @@ export function BookingFlow() {
               <p className="text-xs text-muted">Payment will be processed securely through Stripe. In this test preview no payment is taken.</p>
               <div className="flex gap-3">
                 <button onClick={() => setStep(1)} className="px-5 py-3 rounded-xl border border-beige text-sm">Back</button>
-                <button onClick={pay} className="flex-1 bg-forest text-cream py-3 rounded-xl text-sm font-medium">Pay {money(plan.payTodayMinor, c)} & book my retreat</button>
+                <button onClick={pay} className="flex-1 bg-forest text-cream py-3 rounded-xl text-sm font-medium">{free ? "Complete my free test booking" : `Pay ${money(plan.payTodayMinor, c)} & book my retreat`}</button>
               </div>
             </div>
           )}
@@ -121,6 +122,7 @@ export function BookingFlow() {
           </dl>
           <div className="mt-5 pt-4 border-t border-beige text-xs text-muted">
             <p className="font-medium mb-1">Test controls (not part of the real page)</p>
+            <label className="flex gap-2 mb-2"><input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} /> Free demo retreat (untick to see a €2,490 paid example)</label>
             <label className="block mb-1">Pretend today is
               <select className={input + " mt-1"} value={bookedOn} onChange={(e) => setBookedOn(e.target.value)}>
                 <option value="2026-12-04">4 Dec 2026 (more than 6 weeks before)</option>

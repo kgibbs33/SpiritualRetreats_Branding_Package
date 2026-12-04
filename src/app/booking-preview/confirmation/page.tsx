@@ -4,7 +4,7 @@ import Link from "next/link";
 import { money, fmtDateTime } from "@/lib/booking/pricing";
 import { DEMO_RETREAT as R } from "@/lib/booking/demo";
 
-type Saved = { f: { firstName: string; lastName: string; guests: number }; plan: { payTodayMinor: number; balanceMinor: number; mode: string; windowClosesAt: string | null; cancellationWindow: boolean } };
+type Saved = { free?: boolean; bookedOn?: string; f: { firstName: string; lastName: string; email?: string; guests: number }; plan: { payTodayMinor: number; balanceMinor: number; mode: string; windowClosesAt: string | null; cancellationWindow: boolean } };
 
 export default function Confirmation() {
   const [s, setS] = useState<Saved | null | undefined>(undefined);
@@ -46,6 +46,10 @@ export default function Confirmation() {
               <div className={step}><strong>2. Get ready for your retreat.</strong> Your retreat organiser will provide the information you need to prepare for your experience.</div>
               <div className={step}><strong>3. Make space for your journey.</strong> Take a moment to look forward to the experience ahead. Your next chapter is beginning.</div>
             </div>
+            <h2 className="font-serif text-xl text-forest mb-2">The confirmation email your guest receives</h2>
+            <p className="text-sm text-muted mb-3">Test only: this email was not sent to anyone. It would go to {s.f.email || "the guest's email address"} right after payment.</p>
+            <iframe title="Confirmation email preview" className="w-full h-[640px] bg-white border border-beige rounded-2xl mb-3" src={`/api/booking-preview/email?type=guest&mode=${s.plan.mode === "full" ? "full" : "retainer"}&guests=${s.f.guests}&name=${encodeURIComponent(s.f.firstName)}${s.free ? "&free=1" : ""}`} />
+            <p className="text-sm mb-8"><a className="underline" href={`/api/booking-preview/email?type=leader&guests=${s.f.guests}${s.free ? "&free=1" : ""}`} target="_blank">See the notification the retreat leader gets</a></p>
             <Link href="/" className="inline-block bg-forest text-cream py-3 px-6 rounded-xl text-sm font-medium">Return to homepage</Link>
             <p className="text-xs text-muted mt-4">The "View my booking" button appears only once a booking management page exists.</p>
             <p className="text-xs text-muted mt-2">Email previews (not sent): <a className="underline" href="/api/booking-preview/email?type=guest&mode=retainer" target="_blank">guest, retainer</a> · <a className="underline" href="/api/booking-preview/email?type=guest&mode=full" target="_blank">guest, full payment</a> · <a className="underline" href="/api/booking-preview/email?type=leader" target="_blank">leader notification</a></p>
