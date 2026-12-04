@@ -10,7 +10,7 @@ export default function Confirmation() {
   const [s, setS] = useState<Saved | null | undefined>(undefined);
   const [mail, setMail] = useState("");
   useEffect(() => { const v = sessionStorage.getItem("lp-booking-test"); const o: Saved | null = v ? JSON.parse(v) : null; setS(o);
-    if (o) fetch(`/api/booking-preview/email?type=guest&mode=${o.plan.mode === "full" ? "full" : "retainer"}&guests=${o.f.guests}&name=${encodeURIComponent(o.f.firstName)}${o.free ? "&free=1" : ""}`).then((r) => r.text()).then(setMail); }, []);
+    if (o) fetch(`/api/booking-preview/email?type=guest&mode=${o.plan.mode === "full" ? "full" : "retainer"}&guests=${o.f.guests}&name=${encodeURIComponent(o.f.firstName)}${o.free ? "&free=1" : ""}`).then((r) => r.text()).then((h) => setMail(h.replace("https://lightpathretreats.com/brand/", "/brand/"))); }, []);
   const c = R.currency;
   const step = "bg-white border border-beige rounded-2xl p-4 text-sm";
   return (
