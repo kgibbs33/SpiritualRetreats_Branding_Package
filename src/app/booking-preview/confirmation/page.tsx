@@ -9,8 +9,14 @@ type Saved = { free?: boolean; bookedOn?: string; f: { firstName: string; lastNa
 export default function Confirmation() {
   const [s, setS] = useState<Saved | null | undefined>(undefined);
   const [mail, setMail] = useState("");
+  const [sent, setSent] = useState<string>("");
   useEffect(() => { const v = sessionStorage.getItem("lp-booking-test"); const o: Saved | null = v ? JSON.parse(v) : null; setS(o);
-    if (o) fetch(`/api/booking-preview/email?type=guest&mode=${o.plan.mode === "full" ? "full" : "retainer"}&guests=${o.f.guests}&name=${encodeURIComponent(o.f.firstName)}${o.free ? "&free=1" : ""}`).then((r) => r.text()).then((h) => setMail(h.replace("https://lightpathretreats.com/brand/", "/brand/"))); }, []);
+    if (o) fetch(`/api/booking-preview/email?type=guest&mode=${o.plan.mode === "full" ? "full" : "retainer"}&guests=${o.f.guests}&name=${encodeURIComponent(o.f.firstName)}${o.free ? "&free=1" : ""}`).then((r) => r.text()).then((h) => setMail(h.replace("https://lightpathretreats.com/brand/", "/brand/")));
+    if (o && o.f.email && !sessionStorage.getItem("lp-booking-test-sent")) {
+      sessionStorage.setItem("lp-booking-test-sent", "1");
+      fetch("/api/booking-preview/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: o.f.email, firstName: o.f.firstName, guests: o.f.guests, free: o.free !== false }) })
+        .then((r) => r.json()).then((j) => setSent(j.sent ? "sent" : j.reason || "failed")).catch(() => setSent("failed"));
+    }; }, []);
   const c = R.currency;
   const step = "bg-white border border-beige rounded-2xl p-4 text-sm";
   return (
@@ -49,7 +55,7 @@ export default function Confirmation() {
               <div className={step}><strong>3. Make space for your journey.</strong> Take a moment to look forward to the experience ahead. Your next chapter is beginning.</div>
             </div>
             <h2 className="font-serif text-xl text-forest mb-2">The confirmation email your guest receives</h2>
-            <p className="text-sm text-muted mb-3">Test only: this email was not sent to anyone. It would go to {s.f.email || "the guest's email address"} right after payment.</p>
+            <p className="text-sm text-muted mb-3">{sent === "sent" ? `A real test email was just sent to ${s.f.email}. Check your inbox (and spam).` : sent === "address_limit" ? "A test email was already sent to this address in the last hour, so none was sent again." : sent === "rate_limit" ? "Too many test emails right now, so none was sent. This is how the email looks." : "No email was sent (email sending is off for this demo). This is how it looks."}</p>
             <iframe title="Confirmation email preview" className="w-full h-[900px] bg-white border border-beige rounded-2xl mb-3" srcDoc={mail} />
             <p className="text-sm mb-8"><a className="underline" href={`/api/booking-preview/email?type=leader&guests=${s.f.guests}${s.free ? "&free=1" : ""}`} target="_blank">See the notification the retreat leader gets</a></p>
             <Link href="/" className="inline-block bg-forest text-cream py-3 px-6 rounded-xl text-sm font-medium">Return to homepage</Link>

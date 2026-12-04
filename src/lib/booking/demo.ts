@@ -16,11 +16,11 @@ export const DEMO_RETREAT = {
   balanceSchedule: "Remaining balance due 8 weeks before the retreat, paid directly to your Retreat Leader.",
 };
 
-export function demoEmailData(opts: { guests: number; booked: Date; fullPaymentOnly?: boolean; firstName?: string; free?: boolean }): BookingEmailData {
+export function demoEmailData(opts: { guests: number; booked: Date; fullPaymentOnly?: boolean; firstName?: string; free?: boolean; guestEmail?: string }): BookingEmailData {
   const plan = planPayment({ totalMinor: opts.free ? 0 : DEMO_RETREAT.pricePerPersonMinor * opts.guests, start: DEMO_RETREAT.start, booked: opts.booked, fullPaymentOnly: opts.fullPaymentOnly });
   return {
     reference: "LPR-TEST-0001", firstName: opts.firstName || "Alex", retreat: DEMO_RETREAT.name, location: DEMO_RETREAT.location, dates: DEMO_RETREAT.dates,
     duration: DEMO_RETREAT.duration, guests: opts.guests, leaderName: DEMO_RETREAT.leaderName, leaderContact: DEMO_RETREAT.leaderContact, currency: DEMO_RETREAT.currency,
-    plan, balanceSchedule: DEMO_RETREAT.balanceSchedule, termsUrl: "/terms/guests", helpUrl: "/contact", guestName: "Alex Example", guestEmail: "alex@example.invalid",
+    plan, balanceSchedule: DEMO_RETREAT.balanceSchedule, termsUrl: "/terms/guests", helpUrl: "/contact", guestName: "Alex Example", guestEmail: opts.guestEmail || "alex@example.invalid",
   };
 }

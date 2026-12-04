@@ -36,7 +36,7 @@ export function BookingFlow() {
   function pay() {
     if (!terms || !insurance || !adult) return setErr("Please tick the three confirmations to continue.");
     // TEST MODE: nothing is charged and nothing is stored. The confirmation page reads this from the browser only.
-    sessionStorage.setItem("lp-booking-test", JSON.stringify({ f, plan: { ...plan, windowClosesAt: plan.windowClosesAt?.toISOString() ?? null }, bookedOn, free }));
+    sessionStorage.removeItem("lp-booking-test-sent"); sessionStorage.setItem("lp-booking-test", JSON.stringify({ f, plan: { ...plan, windowClosesAt: plan.windowClosesAt?.toISOString() ?? null }, bookedOn, free }));
     router.push("/booking-preview/confirmation");
   }
 
@@ -104,6 +104,7 @@ export function BookingFlow() {
               <label className="flex gap-2 text-sm"><input type="checkbox" checked={insurance} onChange={(e) => setInsurance(e.target.checked)} /><span>I confirm that I will arrange appropriate travel insurance for this retreat.</span></label>
               <label className="flex gap-2 text-sm"><input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} /><span>I confirm that I am 18 or over.</span></label>
               <label className="flex gap-2 text-sm"><input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} /><span>I'd love to receive updates about new retreats, inspiring destinations and upcoming experiences from Light Path Retreats. (Optional)</span></label>
+              <p className="text-xs text-muted">When you complete this test booking, one clearly labelled TEST confirmation email is sent to {f.email || "the address you entered"}. Nothing is charged or booked.</p>
               <p className="text-xs text-muted">Payment will be processed securely through Stripe. In this test preview no payment is taken.</p>
               <div className="flex gap-3">
                 <button onClick={() => setStep(1)} className="px-5 py-3 rounded-xl border border-beige text-sm">Back</button>
