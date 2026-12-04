@@ -20,6 +20,7 @@ const createLinks = [
 
 const companyLinks = [
   { href: "/about", label: "About" },
+  { href: "/help", label: "Help" },
   { href: "/contact", label: "Contact" },
 ];
 

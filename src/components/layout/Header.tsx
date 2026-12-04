@@ -8,6 +8,7 @@ const mainNav = [
   { href: "/#search", label: "Find Your Retreat" },
   { href: "/about", label: "About" },
   { href: "/retreat-planners", label: "Retreat Planners" },
+  { href: "/help", label: "Help" },
 ];
 
 const otherServices = [
