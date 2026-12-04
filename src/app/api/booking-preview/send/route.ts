@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getClientIp } from "@/lib/rate-limit";
 import { demoEmailData } from "@/lib/booking/demo";
 import { guestConfirmationEmail } from "@/lib/booking/emails";
-import { getBrandedConfirmationFromOrNull, sendTransactionalEmail } from "@/lib/mail/send-email";
+import { getBrandedConfirmationFromOrNull, resolveMailProvider, sendTransactionalEmail } from "@/lib/mail/send-email";
 import { CONTACT_EMAIL } from "@/lib/constants";
 
 export const runtime = "nodejs";
@@ -32,6 +32,9 @@ export async function POST(request: Request) {
   const free = body?.free !== false;
   if (body?.website) return reply({ sent: false, reason: "invalid" }, 400); // honeypot
   if (!/^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/.test(email) || email.length > 254 || /[\r\n,;<>"]/.test(email)) return reply({ sent: false, reason: "invalid_email" }, 400);
+
+  // No working sender configured: say so instead of pretending, and do not use up a rate-limit slot.
+  if (resolveMailProvider() === "none" || !getBrandedConfirmationFromOrNull()) return reply({ sent: false, reason: "no_sender" });
 
   const admin = createAdminClient();
   const since = new Date(Date.now() - HOUR).toISOString();
