@@ -8,7 +8,9 @@ type Saved = { free?: boolean; bookedOn?: string; f: { firstName: string; lastNa
 
 export default function Confirmation() {
   const [s, setS] = useState<Saved | null | undefined>(undefined);
-  useEffect(() => { const v = sessionStorage.getItem("lp-booking-test"); setS(v ? JSON.parse(v) : null); }, []);
+  const [mail, setMail] = useState("");
+  useEffect(() => { const v = sessionStorage.getItem("lp-booking-test"); const o: Saved | null = v ? JSON.parse(v) : null; setS(o);
+    if (o) fetch(`/api/booking-preview/email?type=guest&mode=${o.plan.mode === "full" ? "full" : "retainer"}&guests=${o.f.guests}&name=${encodeURIComponent(o.f.firstName)}${o.free ? "&free=1" : ""}`).then((r) => r.text()).then(setMail); }, []);
   const c = R.currency;
   const step = "bg-white border border-beige rounded-2xl p-4 text-sm";
   return (
@@ -36,7 +38,7 @@ export default function Confirmation() {
                 <dt>Guest</dt><dd>{s.f.firstName} {s.f.lastName} ({s.f.guests})</dd>
                 <dt>Amount paid</dt><dd>{money(s.plan.payTodayMinor, c)} (test, nothing charged)</dd>
                 {s.plan.balanceMinor > 0 && (<><dt>Remaining balance</dt><dd>{money(s.plan.balanceMinor, c)}, {R.balanceSchedule}</dd></>)}
-                {s.plan.windowClosesAt && (<><dt>Cancellation window closes</dt><dd>{fmtDateTime(new Date(s.plan.windowClosesAt))}</dd></>)}
+                {s.plan.windowClosesAt && !s.free && (<><dt>Cancellation window closes</dt><dd>{fmtDateTime(new Date(s.plan.windowClosesAt))}</dd></>)}
                 <dt>Retreat organiser</dt><dd>{R.leaderName}, {R.leaderContact}</dd>
               </dl>
             </div>
@@ -48,7 +50,7 @@ export default function Confirmation() {
             </div>
             <h2 className="font-serif text-xl text-forest mb-2">The confirmation email your guest receives</h2>
             <p className="text-sm text-muted mb-3">Test only: this email was not sent to anyone. It would go to {s.f.email || "the guest's email address"} right after payment.</p>
-            <iframe title="Confirmation email preview" className="w-full h-[640px] bg-white border border-beige rounded-2xl mb-3" src={`/api/booking-preview/email?type=guest&mode=${s.plan.mode === "full" ? "full" : "retainer"}&guests=${s.f.guests}&name=${encodeURIComponent(s.f.firstName)}${s.free ? "&free=1" : ""}`} />
+            <iframe title="Confirmation email preview" className="w-full h-[640px] bg-white border border-beige rounded-2xl mb-3" srcDoc={mail} />
             <p className="text-sm mb-8"><a className="underline" href={`/api/booking-preview/email?type=leader&guests=${s.f.guests}${s.free ? "&free=1" : ""}`} target="_blank">See the notification the retreat leader gets</a></p>
             <Link href="/" className="inline-block bg-forest text-cream py-3 px-6 rounded-xl text-sm font-medium">Return to homepage</Link>
             <p className="text-xs text-muted mt-4">The "View my booking" button appears only once a booking management page exists.</p>

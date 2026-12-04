@@ -73,7 +73,9 @@ export function BookingFlow() {
           {step === 2 && (
             <div className="grid gap-5">
               <div className="bg-white border border-beige rounded-2xl p-5 text-sm">
-                {plan.mode === "retainer" ? (
+                {free ? (
+                  <p className="font-medium text-forest">This demo retreat is free, so no payment is needed. On a paid retreat this box explains the 40% retainer or full-payment rule.</p>
+                ) : plan.mode === "retainer" ? (
                   <>
                     <p className="font-medium text-forest mb-1">Secure your place with a 40% retainer.</p>
                     <p>Your retainer becomes non-refundable after the applicable 72-hour cancellation window. The remaining balance is payable directly to your retreat organiser in accordance with your booking terms.</p>
@@ -88,7 +90,9 @@ export function BookingFlow() {
               </div>
               <div className="bg-white border border-beige rounded-2xl p-5 text-sm">
                 <p className="font-medium text-forest mb-1">Book with clarity.</p>
-                {plan.cancellationWindow && plan.windowClosesAt ? (
+                {free ? (
+                  <p>Nothing is charged for this demo, so there is nothing to refund. On a paid retreat this box shows the 72-hour cancellation window.</p>
+                ) : plan.cancellationWindow && plan.windowClosesAt ? (
                   <p>You can cancel until {fmtDateTime(plan.windowClosesAt)}. Within this window you get back what you paid, less a {money(3000, c)} cancellation fee and the actual payment-processing fee. After it closes there is no refund.</p>
                 ) : (
                   <p>Because this booking is made close to the start date, there is no cancellation window.</p>
