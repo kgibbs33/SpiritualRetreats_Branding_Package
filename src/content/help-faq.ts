@@ -47,13 +47,134 @@ export const HELP_FAQ: FaqGroup[] = [
         pendingNote: "Needs a check of the live form: draft saving. Today the listing locks after submit.",
       },
       {
-        q: "What does a good listing look like?",
+        q: "What should I have ready before I start?",
         a: [
-          "A clear title with the length, theme and place, honest dates and prices, sharp photos of the venue and rooms, a day-by-day outline, and a short introduction to you and your team.",
-          
+          "Gather the basics first: retreat name and description, confirmed dates and venue, photos, your programme, your bio and your team's, room and meal details, group size, what is included and left out, and how guests get there.",
+          "Clear and accurate beats polished. You do not need perfect wording.",
         ],
-        status: "pending",
-        pendingNote: "Replace with the points from Gordana's retreat leaders listing success guide.",
+        status: "ready",
+      },
+    ],
+  },
+  {
+    id: "writing-a-great-listing",
+    title: "Writing a great listing",
+    items: [
+      {
+        q: "How should I write my retreat title?",
+        a: [
+          "Say what it is and where it is. A simple pattern works well: length, type of retreat, a distinctive touch, and the place. For example, \"7-Day Yoga and Meditation Retreat in the Mountains of Portugal\".",
+          "Skip vague names, heavy capitals and bold claims. If you have a brand name for the retreat, put it next to a plain description.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How do I write an opening that draws people in?",
+        a: [
+          "Start with the feeling of being there, not a list of activities. Picture a guest arriving: what do they see, hear and feel, and how is this different from an ordinary holiday?",
+          "Say who the retreat is for, and keep the promises realistic.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "What makes a retreat stand out?",
+        a: [
+          "Pick a handful of things that set yours apart, such as the place, your approach, a small group, the food, or your story. For each one, explain why it matters to a guest, not only what it is.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How do I say who the retreat is for?",
+        a: [
+          "Help the right people recognise themselves, and say plainly if there are fitness, experience or participation requirements. Examples are long silences, demanding hikes or intense practice. Honest suitability notes lead to better-matched guests.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "What photos should I add?",
+        a: [
+          "Lead with one strong main photo that still looks good cropped to a square. Then add a varied set, around 15 to 25 where you can: the venue and grounds, the surroundings, real moments from the programme, each room type, the food, and the people leading.",
+          "Use natural light, sharp high-resolution images and light editing. Show what guests will really get. Avoid blurry or dark shots, heavy filters, social media screenshots, text overlays, repeated shots, and stock or AI images passed off as your retreat. Make sure you have permission to use any photo showing identifiable guests.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How should I describe the venue and where guests sleep?",
+        a: [
+          "Describe the atmosphere and the practical side: type of venue, setting, practice spaces, shared facilities, how far the nearest village is, and any limits. Describe each room type on its own with bed set-up, how many it sleeps, private or shared bathroom, and facilities.",
+          "Say whether a room price is per person, per room or per package.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "What should I say about food?",
+        a: [
+          "Go beyond \"meals included\". Say which meals are covered, the style of cooking, whether it is prepared on site, what dietary needs you can meet, and how guests should tell you about allergies. Only promise what your kitchen can really do.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How do I show what a day looks like?",
+        a: [
+          "Share a sample daily rhythm, and mark what is included, what is optional, how intense it is, and how much free time there is. Cover arrival and departure days too. If the plan may change, say so rather than presenting it as fixed.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How do I explain what is and is not included?",
+        a: [
+          "Make two plain lists: what is included, and what is not, such as flights, transfers or optional treatments. If something costs extra, say so up front. Only use the words all-inclusive if the description backs it up.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "What travel details should I give?",
+        a: [
+          "Name the nearest airport and the drive time, transfer options and whether they cost extra, when to arrive and leave, parking or public transport, and any access issues. Guests feel braver about booking when the journey is clear.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How do I write about accessibility?",
+        a: [
+          "Be specific: steps, uneven paths, accessible rooms, walking distances, terrain, altitude and how demanding the activities are. Say what can be adapted, and invite guests to ask before booking. Avoid blanket claims like \"suitable for everyone\".",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How do I introduce myself and my team?",
+        a: [
+          "Write a short, warm bio: your role, experience, training, how you lead, and why you created this retreat. Say who leads each specialist activity. Only list qualifications you can back up.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "What claims should I avoid?",
+        a: [
+          "Do not promise healing, life change or other medical, emotional or spiritual results. Describe the practices and the space they offer instead, for example \"time to rest, move gently and reflect\". Never make up reviews, qualifications or endorsements, and only use real testimonials with consent.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "How long should each part be?",
+        a: [
+          "As a rough guide: a title of about 8 to 12 words, a short intro of 60 to 100 words, a full description of 250 to 500 words, a bio of 100 to 200 words, and 40 to 100 words per room type. Use short paragraphs, a natural voice and specific details, and check spelling.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "Can I use AI to help me write my listing?",
+        a: [
+          "Yes, as a helper. Give it only true facts about your retreat, ask it to flag missing details instead of guessing, and read every line before you use it. Do not paste guest data or sensitive documents into AI tools. The result should still sound like you.",
+        ],
+        status: "ready",
+      },
+      {
+        q: "What should I check before I submit?",
+        a: [
+          "Check that your title and intro are clear, the photos are honest and permitted, the programme, rooms, food, inclusions and travel details are complete, dates and capacity are accurate, accessibility and participation needs are explained, and nothing is exaggerated. Then preview it as a guest would: would you feel confident booking it?",
+        ],
+        status: "ready",
       },
     ],
   },
