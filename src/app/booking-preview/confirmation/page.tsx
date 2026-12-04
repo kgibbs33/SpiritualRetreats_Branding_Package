@@ -50,7 +50,7 @@ export default function Confirmation() {
             </div>
             <h2 className="font-serif text-xl text-forest mb-2">The confirmation email your guest receives</h2>
             <p className="text-sm text-muted mb-3">Test only: this email was not sent to anyone. It would go to {s.f.email || "the guest's email address"} right after payment.</p>
-            <iframe title="Confirmation email preview" className="w-full h-[640px] bg-white border border-beige rounded-2xl mb-3" srcDoc={mail} />
+            <iframe title="Confirmation email preview" className="w-full h-[900px] bg-white border border-beige rounded-2xl mb-3" srcDoc={mail} />
             <p className="text-sm mb-8"><a className="underline" href={`/api/booking-preview/email?type=leader&guests=${s.f.guests}${s.free ? "&free=1" : ""}`} target="_blank">See the notification the retreat leader gets</a></p>
             <Link href="/" className="inline-block bg-forest text-cream py-3 px-6 rounded-xl text-sm font-medium">Return to homepage</Link>
             <p className="text-xs text-muted mt-4">The "View my booking" button appears only once a booking management page exists.</p>
