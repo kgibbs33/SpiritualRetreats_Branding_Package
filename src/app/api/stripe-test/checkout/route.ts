@@ -1,0 +1,85 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { createHash } from "node:crypto";
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getClientIp } from "@/lib/rate-limit";
+import { applicationFeeCents, descriptorSuffix, getTestKey, stripePost } from "@/lib/stripe/test-rest";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const reply = (d: unknown, status = 200) => NextResponse.json(d, { status, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+
+/**
+ * TEST-MODE checkout for the dummy retreat. Direct charge on the connected account, 15% application fee.
+ * Off unless STRIPE_TEST_CHECKOUT_ENABLED=true. Refuses any key that is not sk_test_/rk_test_.
+ * The guest must accept the retreat's cancellation policy first; acceptance is stored with a timestamp
+ * and copied into the payment metadata.
+ */
+export async function POST(request: Request) {
+  if (process.env.STRIPE_TEST_CHECKOUT_ENABLED !== "true") return reply({ error: "disabled" }, 404);
+  try {
+    getTestKey();
+  } catch {
+    return reply({ error: "no_test_key" }, 503);
+  }
+  const account = process.env.STRIPE_TEST_CONNECTED_ACCOUNT_ID ?? "";
+  if (!/^acct_[A-Za-z0-9]+$/.test(account)) return reply({ error: "no_connected_account" }, 503);
+
+  const body = await request.json().catch(() => null);
+  if (!body || body.website) return reply({ error: "invalid" }, 400);
+  const email = String(body.email ?? "").trim().toLowerCase();
+  if (!/^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/.test(email)) return reply({ error: "invalid_email" }, 400);
+  if (body.acceptPolicy !== true) return reply({ error: "policy_not_accepted" }, 400);
+
+  // Dummy retreat only. Amount and name come from the server, never from the browser.
+  const retreatName = "Demo Retreat";
+  const policyVersion = "demo-policy-v1";
+  const policyText = "Demo cancellation policy: this is a test. No real booking exists and no real money moves.";
+  const amount = 10000; // EUR 100.00 test ticket
+  const fee = applicationFeeCents(amount);
+
+  const origin = new URL(request.url).origin;
+  const acceptedAt = new Date().toISOString();
+  const policyHash = createHash("sha256").update(policyText).digest("hex");
+
+  const session = await stripePost(
+    "/v1/checkout/sessions",
+    {
+      mode: "payment",
+      customer_email: email,
+      success_url: `${origin}/booking-preview/confirmation?paid=1`,
+      cancel_url: `${origin}/booking-preview`,
+      line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: amount, product_data: { name: retreatName } } }],
+      payment_intent_data: {
+        application_fee_amount: fee,
+        description: `${retreatName} (TEST)`,
+        statement_descriptor_suffix: descriptorSuffix(retreatName),
+        metadata: { retreat: retreatName, policy_version: policyVersion, policy_sha256: policyHash, policy_accepted_at: acceptedAt },
+      },
+      metadata: { retreat: retreatName, policy_version: policyVersion, policy_accepted_at: acceptedAt },
+    },
+    { account },
+  ).catch((e: Error) => ({ error: e.message }));
+  if ((session as any).error) return reply({ error: "stripe_failed", detail: (session as any).error }, 502);
+
+  // Record acceptance (hashes only for IP). Failure to record must not hide the session, but is reported.
+  let recorded = true;
+  try {
+    const admin = createAdminClient();
+    const { error } = await admin.from("checkout_policy_acceptance").insert({
+      checkout_session_id: (session as any).id,
+      retreat: retreatName,
+      policy_version: policyVersion,
+      policy_sha256: policyHash,
+      accepted_at: acceptedAt,
+      email_hash: createHash("sha256").update("e:" + email).digest("hex"),
+      ip_hash: createHash("sha256").update("i:" + getClientIp(request)).digest("hex"),
+      livemode: false,
+    });
+    if (error) recorded = false;
+  } catch {
+    recorded = false;
+  }
+  return reply({ url: (session as any).url, fee_cents: fee, acceptance_recorded: recorded });
+}
