@@ -58,3 +58,13 @@ export function descriptorSuffix(retreatName: string, prefixLen = 9): string {
   const max = 22 - prefixLen - 2; // "PREFIX* " style separator
   return retreatName.replace(/[^A-Za-z0-9 ]/g, "").trim().toUpperCase().slice(0, Math.max(1, max)).trim() || "RETREAT";
 }
+
+export async function stripeGet(path: string, opts: { account?: string } = {}) {
+  const key = getTestKey();
+  const headers: Record<string, string> = { Authorization: `Bearer ${key}`, "Stripe-Version": STRIPE_API_VERSION };
+  if (opts.account) headers["Stripe-Account"] = opts.account;
+  const res = await fetch(`https://api.stripe.com${path}`, { headers });
+  const json = await res.json();
+  if (!res.ok) throw new Error(`stripe_${res.status}:${json?.error?.code ?? json?.error?.type ?? "error"}`);
+  return json as Record<string, any>;
+}

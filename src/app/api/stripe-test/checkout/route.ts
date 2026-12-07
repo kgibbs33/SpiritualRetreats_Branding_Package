@@ -81,5 +81,25 @@ export async function POST(request: Request) {
   } catch {
     recorded = false;
   }
-  return reply({ url: (session as any).url, fee_cents: fee, acceptance_recorded: recorded });
+  // Remember the booking so the balance can be requested later (test table, no real bookings).
+  let bookingSaved = true;
+  try {
+    const dueDays = Math.max(0, Number(process.env.STRIPE_TEST_BALANCE_DUE_DAYS ?? "30") || 30);
+    const split = bookingSplit(total);
+    const { error } = await createAdminClient().from("test_balance_bookings").insert({
+      retreat: retreatName,
+      guest_email: email,
+      connected_account: account,
+      total_cents: total,
+      deposit_cents: split.depositCents,
+      fee_cents: split.feeCents,
+      balance_cents: split.balanceCents,
+      due_at: new Date(Date.now() + dueDays * 86400_000).toISOString(),
+      deposit_session_id: (session as any).id,
+    });
+    if (error) bookingSaved = false;
+  } catch {
+    bookingSaved = false;
+  }
+  return reply({ url: (session as any).url, fee_cents: fee, acceptance_recorded: recorded, booking_saved: bookingSaved });
 }
