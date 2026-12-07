@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getLiveKey, liveGet, paymentsMode } from "@/lib/stripe/rest";
 import { getBrandedConfirmationFromOrNull, resolveMailProvider, sendTransactionalEmail } from "@/lib/mail/send-email";
 import { CONTACT_EMAIL } from "@/lib/constants";
+import { sendTeamSubmissionNotification } from "@/lib/mail/team-notification";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,16 +62,20 @@ export async function GET(request: Request) {
         if (s.payment_status === "paid") { await db.from("booking_payments").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", p.id); await markPaidIfDone(b.id); out.push({ id: p.id, result: "paid" }); continue; }
       }
       const days = (new Date(p.due_at).getTime() - now) / DAY;
-      const stage = days <= 0 ? 3 : days <= 3 ? 2 : 1;
+      // Stages: 1 = 7 days before, 2 = 3 days before, 3 = due day, 4 = 3 days late (guest warned, team told so the leader can decide).
+      const stage = days <= -3 ? 4 : days <= 0 ? 3 : days <= 3 ? 2 : 1;
       if (p.reminders_sent >= stage) { out.push({ id: p.id, result: "nothing_due_yet" }); continue; }
       let status: "sent" | "dry_run" | "failed" = "dry_run";
       const from = getBrandedConfirmationFromOrNull();
       if (resolveMailProvider() !== "none" && from) {
         try {
           const dueTxt = new Date(p.due_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-          const text = `Your payment of ${money(p.amount_cents, b.currency)} for ${title} is ${days <= 0 ? "due now" : `due on ${dueTxt}`}.\n\nPay it here: ${origin}/api/pay/${p.id}\n\nQuestions? Reply to this email or write to ${CONTACT_EMAIL}.`;
-          await sendTransactionalEmail({ to: b.guest_email, from, replyTo: CONTACT_EMAIL, subject: `Your payment for ${title} is ${days <= 0 ? "due now" : "coming up"}`, text, html: `<p>${text.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` });
+          const late = stage === 4;
+          const warn = `Important: if a payment is missed, you lose your 40% deposit.`;
+          const text = `Your payment of ${money(p.amount_cents, b.currency)} for ${title} ${late ? `was due on ${dueTxt} and has not been received` : days <= 0 ? "is due now" : `is due on ${dueTxt}`}.\n\nPay it here: ${origin}/api/pay/${p.id}\n\n${warn}\n\nQuestions? Reply to this email or write to ${CONTACT_EMAIL}.`;
+          await sendTransactionalEmail({ to: b.guest_email, from, replyTo: CONTACT_EMAIL, subject: late ? `Payment overdue for ${title}` : `Your payment for ${title} is ${days <= 0 ? "due now" : "coming up"}`, text, html: `<p>${text.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` });
           status = "sent";
+          if (late) await sendTeamSubmissionNotification({ formType: "Late instalment", recordId: p.id, fields: { Retreat: title, Guest: b.guest_email, Payment: `${p.seq} of ${b.schedule_kind === "three" ? 3 : 2}`, Amount: money(p.amount_cents, b.currency), Due: dueTxt, Action: "3 days overdue. The leader decides what happens next." } });
         } catch { status = "failed"; }
       }
       await db.from("booking_payments").update({ reminder_status: status, reminder_at: new Date().toISOString(), ...(status === "sent" ? { reminders_sent: stage } : {}) }).eq("id", p.id);

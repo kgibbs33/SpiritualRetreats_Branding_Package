@@ -2,15 +2,16 @@
 // All thresholds are settings (env), so the team can change them without code.
 export type SchedulePayment = { seq: number; amountCents: number; dueAt: Date };
 export type ScheduleKind = "three" | "two" | "full";
-export type ScheduleSettings = { threeMinDays: number; twoMinDays: number; gapDays: number; finalDaysBeforeStart: number; firstPct: number; secondPct: number };
+export type ScheduleSettings = { threeMinMonths: number; fullMaxDays: number; gapMode: "full" | "two"; minGapDays: number; finalMonthsBeforeStart: number; firstPct: number; secondPct: number };
 
 const num = (v: string | undefined, d: number) => { const n = Number(v); return Number.isFinite(n) && v !== undefined && v !== "" ? n : d; };
 export function scheduleSettings(env: Record<string, string | undefined> = process.env): ScheduleSettings {
   return {
-    threeMinDays: num(env.SCHEDULE_THREE_MIN_DAYS, 135),
-    twoMinDays: num(env.SCHEDULE_TWO_MIN_DAYS, 75),
-    gapDays: num(env.SCHEDULE_GAP_DAYS, 14),
-    finalDaysBeforeStart: num(env.SCHEDULE_FINAL_DAYS_BEFORE_START, 60),
+    threeMinMonths: num(env.SCHEDULE_THREE_MIN_MONTHS, 4),       // Gordana: at least 4 months out gets the 3-payment plan
+    fullMaxDays: num(env.SCHEDULE_FULL_MAX_DAYS, 42),            // Gordana: 6 weeks or less, pay 100% at booking
+    gapMode: env.SCHEDULE_GAP_MODE === "two" ? "two" : "full",   // between 6 weeks and 4 months: her note is silent. Default: pay 100% at booking (to confirm)
+    minGapDays: num(env.SCHEDULE_MIN_GAP_DAYS, 14),            // payments 2 and 3 closer than this are merged into one
+    finalMonthsBeforeStart: num(env.SCHEDULE_FINAL_MONTHS_BEFORE_START, 2), // last payment due 2 months before start
     firstPct: num(env.SCHEDULE_FIRST_PCT, 40),
     secondPct: num(env.SCHEDULE_SECOND_PCT, 40),
   };
@@ -23,10 +24,16 @@ export function buildSchedule(totalCents: number, bookedAt: Date, startsAt: Date
   const leadDays = (startsAt.getTime() - bookedAt.getTime()) / DAY;
   const p1 = Math.round((totalCents * s.firstPct) / 100);
   const p2 = Math.round((totalCents * s.secondPct) / 100);
-  const finalDue = new Date(startsAt.getTime() - s.finalDaysBeforeStart * DAY);
+  const finalDue = addMonths(startsAt, -s.finalMonthsBeforeStart);
   const secondDue = addMonths(bookedAt, 2);
-  const threeOk = leadDays >= s.threeMinDays && (finalDue.getTime() - secondDue.getTime()) / DAY >= s.gapDays;
-  if (threeOk) return { kind: "three", payments: [{ seq: 1, amountCents: p1, dueAt: bookedAt }, { seq: 2, amountCents: p2, dueAt: secondDue }, { seq: 3, amountCents: totalCents - p1 - p2, dueAt: finalDue }] };
-  if (leadDays >= s.twoMinDays) return { kind: "two", payments: [{ seq: 1, amountCents: p1, dueAt: bookedAt }, { seq: 2, amountCents: totalCents - p1, dueAt: finalDue }] };
-  return { kind: "full", payments: [{ seq: 1, amountCents: totalCents, dueAt: bookedAt }] };
+  const full = { kind: "full" as const, payments: [{ seq: 1, amountCents: totalCents, dueAt: bookedAt }] };
+  if (leadDays <= s.fullMaxDays) return full;
+  if (startsAt.getTime() >= addMonths(bookedAt, s.threeMinMonths).getTime()) {
+    // Second payment two months after booking; if it would land within 14 days of the last payment date, merge them into one 60% payment.
+    if ((finalDue.getTime() - secondDue.getTime()) / DAY < s.minGapDays) return { kind: "two", payments: [{ seq: 1, amountCents: p1, dueAt: bookedAt }, { seq: 2, amountCents: totalCents - p1, dueAt: finalDue }] };
+    return { kind: "three", payments: [{ seq: 1, amountCents: p1, dueAt: bookedAt }, { seq: 2, amountCents: p2, dueAt: secondDue }, { seq: 3, amountCents: totalCents - p1 - p2, dueAt: finalDue }] };
+  }
+  // Gap: more than 6 weeks but less than 4 months out.
+  if (s.gapMode === "two" && finalDue.getTime() > bookedAt.getTime() + 7 * DAY) return { kind: "two", payments: [{ seq: 1, amountCents: p1, dueAt: bookedAt }, { seq: 2, amountCents: totalCents - p1, dueAt: finalDue }] };
+  return full;
 }
