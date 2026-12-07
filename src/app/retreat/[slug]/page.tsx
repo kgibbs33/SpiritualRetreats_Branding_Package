@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import {milestonePreviewEnabled} from "@/lib/retreats/milestone-preview";
 import {parseRetreatListParams} from "@/lib/retreats/retreat-filters";
 import {searchParamsFor} from "@/lib/retreats/preview-dates";
@@ -79,12 +80,20 @@ export default async function RetreatDetailPage({
 
   if (error || !row) notFound();
 
+  // Live payments: shown only when the flag is on, the key is live and this retreat has an enabled payout row.
+  let pay: { policyText: string } | null = null;
+  if (process.env.BOOKING_CHECKOUT_LIVE_ENABLED === "true" && /^(sk|rk)_live_/.test(process.env.STRIPE_LIVE_SECRET_KEY ?? "") && !hasAdmin && !row.previewOnly) {
+    const { data } = await createAdminClient().from("retreat_payout_accounts").select("policy_text").eq("retreat_id", row.id).eq("enabled", true).maybeSingle();
+    if (data?.policy_text) pay = { policyText: data.policy_text };
+  }
+
   return (
     <RetreatDetailContent
       returnSearch={milestonePreviewEnabled()&&typeof sp.search==="string"?searchParamsFor(parseRetreatListParams(Object.fromEntries(new URLSearchParams(sp.search).keys().map(k=>[k,new URLSearchParams(sp.search as string).getAll(k)])))).toString():undefined}
       row={row}
       departures={departures}
       hasAdmin={Boolean(hasAdmin)}
+      pay={pay}
     />
   );
 }

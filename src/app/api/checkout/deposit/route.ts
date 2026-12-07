@@ -34,14 +34,14 @@ export async function POST(request: Request) {
   const { data: payout } = await db.from("retreat_payout_accounts").select("*").eq("retreat_id", retreat.id).eq("enabled", true).maybeSingle();
   if (!payout) return reply({ error: "payments_not_enabled_for_retreat" }, 409);
 
-  let departure: { id: string; start_date: string } | null = null;
+  let departure: { id: string; start_date: string; price_override: number | null } | null = null;
   if (body.departureId) {
-    const { data } = await db.from("retreat_departures").select("id,start_date").eq("id", String(body.departureId)).eq("retreat_id", retreat.id).maybeSingle();
+    const { data } = await db.from("retreat_departures").select("id,start_date,price_override").eq("id", String(body.departureId)).eq("retreat_id", retreat.id).maybeSingle();
     if (!data) return reply({ error: "invalid_departure" }, 400);
     departure = data as any;
   }
   const currency = String(retreat.price_currency ?? "EUR").toLowerCase();
-  const total = Math.round(Number(retreat.price_from) * 100);
+  const total = Math.round(Number(departure?.price_override ?? retreat.price_from) * 100);
   const split = bookingSplit(total);
   const daysBefore = Math.max(1, Number(process.env.BALANCE_DUE_DAYS_BEFORE_START ?? "30") || 30);
   const due = departure ? new Date(new Date(departure.start_date).getTime() - daysBefore * 86400_000) : null;

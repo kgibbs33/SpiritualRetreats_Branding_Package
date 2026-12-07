@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { RequestPlaceForm } from "@/components/retreat/RequestPlaceForm";
 import { RetreatGallery } from "@/components/retreat/RetreatGallery";
+import { PayDepositButton } from "@/components/retreat/PayDepositButton";
 import type { RetreatRow, DepartureRow } from "@/lib/retreats/types";
 export function RetreatDetailContent({
   row,
   returnSearch,
   departures,
   hasAdmin = false,
+  pay,
 }: {
   row: RetreatRow;
   returnSearch?:string;
   departures: DepartureRow[];
   hasAdmin?: boolean;
+  pay?: { policyText: string } | null;
 }) {
   const previewOnly = Boolean(row.previewOnly);
   const photos = [
@@ -180,6 +183,9 @@ export function RetreatDetailContent({
                             </p>
                           )}
                         </div>
+                        {!hasAdmin && !previewOnly && pay && !full && (
+                          <PayDepositButton retreatSlug={row.slug} departureId={d.id} policyText={pay.policyText} />
+                        )}
                         {!hasAdmin && !previewOnly && (
                           <RequestPlaceForm
                             retreatId={row.id}
