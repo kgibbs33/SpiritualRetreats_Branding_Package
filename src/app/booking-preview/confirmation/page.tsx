@@ -21,7 +21,7 @@ export default function Confirmation() {
   const step = "bg-white border border-beige rounded-2xl p-4 text-sm";
   return (
     <main className="min-h-[70vh] bg-cream">
-      <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm text-center py-2 px-4">TEST MODE: no payment was taken and no booking was created.</div>
+      <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-sm text-center py-2 px-4">TEST MODE: made-up retreat. Payments use a Stripe test card, so no real money is taken and no real booking is created.</div>
       <div className="max-w-2xl mx-auto px-4 py-12">
         {s === undefined ? null : s === null ? (
           <div>
@@ -42,7 +42,7 @@ export default function Confirmation() {
                 <dt>Destination</dt><dd>{R.location}</dd>
                 <dt>Dates</dt><dd>{R.dates}</dd>
                 <dt>Guest</dt><dd>{s.f.firstName} {s.f.lastName} ({s.f.guests})</dd>
-                <dt>Amount paid</dt><dd>{money(s.plan.payTodayMinor, c)} (test, nothing charged)</dd>
+                <dt>Amount paid</dt><dd>{money(s.plan.payTodayMinor, c)} (test payment, no real money)</dd>
                 {s.plan.balanceMinor > 0 && (<><dt>Remaining balance</dt><dd>{money(s.plan.balanceMinor, c)}, {R.balanceSchedule}</dd></>)}
                 {s.plan.windowClosesAt && !s.free && (<><dt>Cancellation window closes</dt><dd>{fmtDateTime(new Date(s.plan.windowClosesAt))}</dd></>)}
                 <dt>Retreat organiser</dt><dd>{R.leaderName}, {R.leaderContact}</dd>
