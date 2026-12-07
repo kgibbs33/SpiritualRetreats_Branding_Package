@@ -32,7 +32,10 @@ export async function POST(request: Request) {
   if (!/^[a-z0-9-]{1,200}$/.test(slug)) return reply({ error: "invalid_retreat" }, 400);
 
   const db = createAdminClient();
-  const { data: retreat } = await db.from("retreats").select("id,title,price_from,price_currency,status").eq("slug", slug).eq("status", "published").maybeSingle();
+  // Live mode only sells published retreats. Test mode (preview rehearsal) may use a draft one, which nobody can see on the site.
+  let rq = db.from("retreats").select("id,title,price_from,price_currency,status").eq("slug", slug);
+  if (paymentsMode() === "live") rq = rq.eq("status", "published");
+  const { data: retreat } = await rq.maybeSingle();
   if (!retreat || !(Number(retreat.price_from) > 0)) return reply({ error: "retreat_not_bookable" }, 404);
   const { data: payout } = await db.from("retreat_payout_accounts").select("*").eq("retreat_id", retreat.id).eq("enabled", true).eq("livemode", paymentsMode() === "live").maybeSingle();
   if (!payout) return reply({ error: "payments_not_enabled_for_retreat" }, 409);
