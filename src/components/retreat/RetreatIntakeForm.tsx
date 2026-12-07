@@ -809,7 +809,7 @@ export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestio
                 {paymentQuestions && (
                   <div className="space-y-4 rounded-2xl border border-beige bg-white p-5">
                     <p className="text-xs font-semibold uppercase tracking-widest text-stone-400">Payments</p>
-                    <p className="text-sm text-stone-600">Guests pay a deposit straight to your own Stripe account when they book. These answers help us set that up for you.</p>
+                    <p className="text-sm text-stone-600">Guests pay a Retainer straight to your own Stripe account when they book. These answers help us set that up for you.</p>
                     <div className="space-y-1">
                       <label htmlFor="ri-payCountry" className="block text-sm font-semibold text-stone-700">Country where you or your business is based</label>
                       <select id="ri-payCountry" value={payCountry} onChange={(e) => setPayCountry(e.target.value)} className="block w-full rounded-xl border-2 border-beige bg-white px-4 py-3 text-stone-900 focus:border-forest focus:outline-none">

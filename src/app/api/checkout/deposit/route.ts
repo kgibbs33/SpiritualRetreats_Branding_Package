@@ -51,10 +51,10 @@ export async function POST(request: Request) {
   const split = bookingSplit(total);
   if (!departure) return reply({ error: "balance_due_date_unavailable" }, 409);
   const now = new Date();
-  const sched = buildSchedule(total, now, new Date(departure.start_date));
+  const sched = buildSchedule(total, now, new Date(departure.start_date), undefined, { fullPaymentOnly: payout.full_payment_only === true, customSchedule: Array.isArray(payout.custom_schedule) ? payout.custom_schedule : null });
   if (new Date(departure.start_date).getTime() <= now.getTime()) return reply({ error: "retreat_already_started" }, 409);
   const first = sched.payments[0].amountCents;
-  const schedulePublic = { kind: sched.kind, payments: sched.payments.map((p) => ({ seq: p.seq, amountCents: p.amountCents, dueAt: p.dueAt.toISOString() })), currency };
+  const schedulePublic = { kind: sched.kind, nonRefundable: sched.fullReason === "late_booking", payments: sched.payments.map((p) => ({ seq: p.seq, amountCents: p.amountCents, dueAt: p.dueAt.toISOString() })), currency };
   // The guest sees the exact schedule before paying; nothing is created.
   if (body.preview === true) return reply({ schedule: schedulePublic });
   if (first < split.feeCents) return reply({ error: "fee_exceeds_first_payment" }, 409);

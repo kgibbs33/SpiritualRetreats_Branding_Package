@@ -71,7 +71,7 @@ export async function GET(request: Request) {
         try {
           const dueTxt = new Date(p.due_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
           const late = stage === 4;
-          const warn = `Important: if a payment is missed, you lose your 40% deposit.`;
+          const warn = `Important: if a payment is missed, you lose your 40% Retainer.`;
           const text = `Your payment of ${money(p.amount_cents, b.currency)} for ${title} ${late ? `was due on ${dueTxt} and has not been received` : days <= 0 ? "is due now" : `is due on ${dueTxt}`}.\n\nPay it here: ${origin}/api/pay/${p.id}\n\n${warn}\n\nQuestions? Reply to this email or write to ${CONTACT_EMAIL}.`;
           await sendTransactionalEmail({ to: b.guest_email, from, replyTo: CONTACT_EMAIL, subject: late ? `Payment overdue for ${title}` : `Your payment for ${title} is ${days <= 0 ? "due now" : "coming up"}`, text, html: `<p>${text.replace(/\n\n/g, "</p><p>").replace(/\n/g, "<br>")}</p>` });
           status = "sent";

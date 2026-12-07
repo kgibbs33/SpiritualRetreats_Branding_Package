@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Sched = { kind: string; currency: string; payments: { seq: number; amountCents: number; dueAt: string }[] };
+type Sched = { kind: string; nonRefundable?: boolean; currency: string; payments: { seq: number; amountCents: number; dueAt: string }[] };
 
 /** Shown only when live booking payments are switched on for this retreat. Server decides price, account and policy. */
 export function PayDepositButton({ retreatSlug, departureId, policyText, depositLabel }: { retreatSlug: string; departureId: string; policyText: string; depositLabel?: string }) {
@@ -29,7 +29,7 @@ export function PayDepositButton({ retreatSlug, departureId, policyText, deposit
     } catch { setErr("We could not start the payment. Please try again or contact the team."); }
     setBusy(false);
   }
-  if (!open) return <button type="button" className="lp-button" onClick={() => setOpen(true)}>Book now{depositLabel ? `, pay ${depositLabel} deposit` : ""}</button>;
+  if (!open) return <button type="button" className="lp-button" onClick={() => setOpen(true)}>Book now{depositLabel ? `, pay ${depositLabel} Retainer` : ""}</button>;
   return (
     <form onSubmit={go} className="lp-pay-form">
       <label>Your email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
@@ -39,7 +39,8 @@ export function PayDepositButton({ retreatSlug, departureId, policyText, deposit
         <div className="lp-fine">
           <p><strong>Your payments</strong></p>
           <ul>{sched.payments.map((p) => (<li key={p.seq}>{fmt(p.amountCents, sched.currency)}, {p.seq === 1 ? "today" : `due ${day(p.dueAt)}`}</li>))}</ul>
-          {sched.payments.length > 1 && <p>We email you a payment link before each later payment is due. <strong>If you miss a payment, you lose your 40% deposit.</strong></p>}
+          {sched.nonRefundable && <p><strong>The whole amount is non-refundable from the moment you book.</strong></p>}
+          {sched.payments.length > 1 && <p>We email you a payment link before each later payment is due. <strong>If you miss a payment, you lose your 40% Retainer.</strong></p>}
         </div>
       ) : (<p className="lp-fine">Loading your payment schedule...</p>)}
       {err && <p role="alert">{err}</p>}

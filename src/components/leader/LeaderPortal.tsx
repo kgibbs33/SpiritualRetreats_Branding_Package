@@ -68,7 +68,7 @@ export function LeaderPortal() {
             </label>
           ))}
           <label style={{ display: "block", margin: "14px 0" }}>
-            <input type="checkbox" checked={Boolean(details.fullPaymentOnly)} onChange={(e) => setDetails({ ...details, fullPaymentOnly: e.target.checked })} /> {" "}Guests pay in full up front (no deposit)
+            <input type="checkbox" checked={Boolean(details.fullPaymentOnly)} onChange={(e) => setDetails({ ...details, fullPaymentOnly: e.target.checked })} /> {" "}Full payment only: guests pay the whole price when they book (no Retainer)
           </label>
           <label style={{ display: "block", margin: "14px 0" }}>
             <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} /> {" "}I confirm this information is accurate and I have the right to offer this retreat.

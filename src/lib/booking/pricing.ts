@@ -18,9 +18,10 @@ export type PaymentPlan = {
   commissionMinor: number;
 };
 
-/** Six weeks back from the start date, counted in whole days. */
+/** Two months back from the start date (Gordana, 7 Dec 2026). Name kept for existing callers. */
 export function isWithinSixWeeks(start: Date, booked: Date): boolean {
-  return start.getTime() - booked.getTime() <= 42 * DAY;
+  const lim = new Date(booked.getTime()); lim.setUTCMonth(lim.getUTCMonth() + 2);
+  return start.getTime() <= lim.getTime();
 }
 
 export function planPayment(opts: { totalMinor: number; start: Date; booked: Date; fullPaymentOnly?: boolean }): PaymentPlan {
