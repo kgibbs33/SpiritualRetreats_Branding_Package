@@ -7,6 +7,13 @@
       "jitter": 15,
       "path": "/api/supabase-keepalive",
       "requestMethod": "GET"
+    },
+    "balance-reminders": {
+      "schedule": "41 8 * * *",
+      "timezone": "UTC",
+      "jitter": 15,
+      "path": "/api/cron/balance-reminders",
+      "requestMethod": "GET"
     }
   }
 }
