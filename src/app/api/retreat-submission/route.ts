@@ -5,6 +5,7 @@ import { sendRetreatSubmissionUserConfirmation } from "@/lib/mail/transactional-
 import { sendTeamSubmissionNotification } from "@/lib/mail/team-notification";
 import { publicJsonPostGuards } from "@/lib/request-guards";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { stripeCoverage, STRIPE_STATUS_VALUES } from "@/lib/stripe/countries";
 import { fireFormWebhook } from "@/lib/webhooks";
 import {
   retreatSubmissionInsertSchema,
@@ -73,6 +74,30 @@ export async function POST(request: Request) {
       );
     }
 
+    // Payment questions (switched off unless PAYMENT_QUESTIONS_ENABLED=true). Never blocks the submission.
+    let paymentFlag: string | null = null;
+    if (process.env.PAYMENT_QUESTIONS_ENABLED === "true" && body?.payment) {
+      try {
+        const country = String(body.payment.country ?? "").toUpperCase();
+        const status = String(body.payment.stripeStatus ?? "");
+        const policy = String(body.payment.cancellationPolicy ?? "").trim().slice(0, 4000);
+        if (/^[A-Z]{2}$/.test(country) && (STRIPE_STATUS_VALUES as readonly string[]).includes(status)) {
+          const coverage = stripeCoverage(country);
+          const reasons: string[] = [];
+          if (coverage === "not_covered") reasons.push("country not covered by Stripe");
+          if (coverage === "limited") reasons.push("country needs a Stripe availability check");
+          if (status === "no_stripe") reasons.push("leader has no Stripe");
+          if (status === "need_help") reasons.push("leader needs help setting up Stripe");
+          if (!policy) reasons.push("no cancellation policy given");
+          const { error: pErr } = await supabase.from("leader_payment_profiles").insert({
+            submission_id: row.id, country, stripe_coverage: coverage, stripe_status: status, cancellation_policy: policy || null,
+            needs_attention: reasons.length > 0, attention_reason: reasons.join("; ") || null,
+          });
+          if (!pErr) paymentFlag = `Country ${country}, Stripe ${coverage}, leader: ${status}${reasons.length ? ". FOLLOW UP: " + reasons.join("; ") : ". No follow-up needed"}`;
+        }
+      } catch (e) { console.error("leader_payment_profiles insert:", e); }
+    }
+
     await supabase.from("events").insert({
       event_type: "retreat_submission_created",
       entity_type: "retreat_submission",
@@ -100,6 +125,7 @@ export async function POST(request: Request) {
             Contact: d.contactName,
             Email: d.email,
             Location: d.location ?? null,
+            Payments: paymentFlag,
           },
         });
       } catch (teamErr) {

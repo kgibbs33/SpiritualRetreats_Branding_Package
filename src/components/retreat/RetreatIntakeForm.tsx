@@ -12,6 +12,7 @@ import {
   IconPerson, IconCouple, IconGroup, IconUsers, IconPeople,
   IconCircle, IconGem, IconDiamond, IconCrown, IconSpiral,
 } from "@/components/ui/icons/retreat-icons";
+import { stripeCoverage } from "@/lib/stripe/countries";
 import { RETREAT_CATEGORY_TILE_OPTIONS } from "@/lib/retreat-categories";
 
 // ---------------------------------------------------------------------------
@@ -274,7 +275,25 @@ function SlideIn({
 // Main form
 // ---------------------------------------------------------------------------
 
-export function RetreatIntakeForm() {
+const COUNTRY_SKIP = new Set(["EU", "UN", "EZ", "ZZ", "QO", "AC", "CP", "DG", "EA", "IC", "TA", "XA", "XB"]);
+function countryOptions(): { code: string; name: string }[] {
+  const dn = new Intl.DisplayNames(["en"], { type: "region" });
+  const out: { code: string; name: string }[] = [];
+  for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+    const code = String.fromCharCode(a, b);
+    if (COUNTRY_SKIP.has(code)) continue;
+    let name: string | undefined;
+    try { name = dn.of(code); } catch { name = undefined; }
+    if (name && name !== code) out.push({ code, name });
+  }
+  return out.sort((x, y) => x.name.localeCompare(y.name));
+}
+
+export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestions?: boolean } = {}) {
+  const [payCountry, setPayCountry] = useState("");
+  const [payStripe, setPayStripe] = useState("");
+  const [payPolicy, setPayPolicy] = useState("");
+  const countries = paymentQuestions ? countryOptions() : [];
   const router = useRouter();
   const honeypotRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
@@ -417,6 +436,7 @@ export function RetreatIntakeForm() {
           : null,
       environment: singleAnswers.environment ?? null,
       duration:    singleAnswers.duration ?? null,
+      ...(paymentQuestions && payCountry && payStripe ? { payment: { country: payCountry, stripeStatus: payStripe, cancellationPolicy: payPolicy.trim() } } : {}),
     };
 
     try {
@@ -785,6 +805,39 @@ export function RetreatIntakeForm() {
                     />
                   </div>
                 </div>
+
+                {paymentQuestions && (
+                  <div className="space-y-4 rounded-2xl border border-beige bg-white p-5">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-stone-400">Payments</p>
+                    <p className="text-sm text-stone-600">Guests pay a deposit straight to your own Stripe account when they book. These answers help us set that up for you.</p>
+                    <div className="space-y-1">
+                      <label htmlFor="ri-payCountry" className="block text-sm font-semibold text-stone-700">Country where you or your business is based</label>
+                      <select id="ri-payCountry" value={payCountry} onChange={(e) => setPayCountry(e.target.value)} className="block w-full rounded-xl border-2 border-beige bg-white px-4 py-3 text-stone-900 focus:border-forest focus:outline-none">
+                        <option value="">Choose a country</option>
+                        {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                      </select>
+                      {payCountry && (
+                        <p className="text-xs text-stone-500">
+                          {stripeCoverage(payCountry) === "covered" ? "Stripe is available in your country." : stripeCoverage(payCountry) === "limited" ? "Stripe has limited availability in your country. We will check with you." : "Stripe is not available in your country. We will contact you about other ways to take bookings."}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="ri-payStripe" className="block text-sm font-semibold text-stone-700">Do you have a Stripe account?</label>
+                      <select id="ri-payStripe" value={payStripe} onChange={(e) => setPayStripe(e.target.value)} className="block w-full rounded-xl border-2 border-beige bg-white px-4 py-3 text-stone-900 focus:border-forest focus:outline-none">
+                        <option value="">Choose one</option>
+                        <option value="has_account">Yes, I have one</option>
+                        <option value="will_set_up">No, I will set one up</option>
+                        <option value="need_help">No, I need help setting one up</option>
+                        <option value="no_stripe">I cannot or do not want to use Stripe</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="ri-payPolicy" className="block text-sm font-semibold text-stone-700">Your cancellation policy <span className="font-normal text-stone-400">(guests accept it before paying)</span></label>
+                      <textarea id="ri-payPolicy" rows={4} value={payPolicy} onChange={(e) => setPayPolicy(e.target.value)} placeholder="For example: full refund up to 60 days before the retreat, 50% up to 30 days, no refund after that" className="block w-full rounded-xl border-2 border-beige bg-white px-4 py-3 text-stone-900 placeholder:text-stone-300 focus:border-forest focus:outline-none transition-colors" />
+                    </div>
+                  </div>
+                )}
 
                 <ListingConsents role="planner" accepted={termsAccepted} onAccepted={setTermsAccepted} marketing={marketingOptIn} onMarketing={setMarketingOptIn} />
 

@@ -17,7 +17,7 @@ export default function RetreatIntakeFormPage() {
             status (pending → approved) with you by email.
           </p>
           <div className="mt-10">
-            <RetreatIntakeForm />
+            <RetreatIntakeForm paymentQuestions={process.env.PAYMENT_QUESTIONS_ENABLED === "true"} />
           </div>
           <p className="mt-10 text-center text-sm text-stone-500">
             <Link href="/why-work-with-us" className="text-river-teal hover:underline">
