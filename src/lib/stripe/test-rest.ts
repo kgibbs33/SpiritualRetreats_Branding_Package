@@ -38,9 +38,19 @@ export async function stripePost(path: string, body: Record<string, unknown>, op
   return json as Record<string, any>;
 }
 
-/** 15% platform fee in minor units, computed on the server only. */
-export function applicationFeeCents(amountCents: number): number {
-  return Math.round((amountCents * PLATFORM_FEE_PCT) / 100);
+export const DEPOSIT_PCT = 40;
+
+/**
+ * Money split for one guest booking, in minor units, server side only.
+ * Light Path keeps 15% of the TOTAL price per person, taken from the deposit charge (Gordana, 7 Dec).
+ * Example: total 1000.00, deposit 400.00, fee 150.00 (37.5% of the deposit), retreat nets 250.00 before card fees.
+ * The balance is collected separately with NO second commission.
+ */
+export function bookingSplit(totalCents: number) {
+  const depositCents = Math.round((totalCents * DEPOSIT_PCT) / 100);
+  const feeCents = Math.round((totalCents * PLATFORM_FEE_PCT) / 100);
+  if (feeCents > depositCents) throw new Error("fee_exceeds_deposit");
+  return { totalCents, depositCents, feeCents, retreatNetCents: depositCents - feeCents, balanceCents: totalCents - depositCents, balanceFeeCents: 0 };
 }
 
 /** Card statements allow 22 characters in total. The static prefix lives on the connected account. */

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getClientIp } from "@/lib/rate-limit";
-import { applicationFeeCents, descriptorSuffix, getTestKey, stripePost } from "@/lib/stripe/test-rest";
+import { bookingSplit, descriptorSuffix, getTestKey, stripePost } from "@/lib/stripe/test-rest";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,8 +36,8 @@ export async function POST(request: Request) {
   const retreatName = "Demo Retreat";
   const policyVersion = "demo-policy-v1";
   const policyText = "Demo cancellation policy: this is a test. No real booking exists and no real money moves.";
-  const amount = 10000; // EUR 100.00 test ticket
-  const fee = applicationFeeCents(amount);
+  const total = 100000; // EUR 1,000.00 test retreat price per person
+  const { depositCents: amount, feeCents: fee } = bookingSplit(total); // charge 40% deposit, keep 15% of the total
 
   const origin = new URL(request.url).origin;
   const acceptedAt = new Date().toISOString();
@@ -50,12 +50,12 @@ export async function POST(request: Request) {
       customer_email: email,
       success_url: `${origin}/booking-preview/confirmation?paid=1`,
       cancel_url: `${origin}/booking-preview`,
-      line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: amount, product_data: { name: retreatName } } }],
+      line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: amount, product_data: { name: `${retreatName} deposit (40%)` } } }],
       payment_intent_data: {
         application_fee_amount: fee,
         description: `${retreatName} (TEST)`,
         statement_descriptor_suffix: descriptorSuffix(retreatName),
-        metadata: { retreat: retreatName, policy_version: policyVersion, policy_sha256: policyHash, policy_accepted_at: acceptedAt },
+        metadata: { retreat: retreatName, total_price_cents: String(total), deposit_cents: String(amount), policy_version: policyVersion, policy_sha256: policyHash, policy_accepted_at: acceptedAt },
       },
       metadata: { retreat: retreatName, policy_version: policyVersion, policy_accepted_at: acceptedAt },
     },
