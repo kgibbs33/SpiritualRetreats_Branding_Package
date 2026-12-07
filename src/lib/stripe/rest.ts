@@ -3,9 +3,13 @@
 // The test helper in test-rest.ts is separate and still refuses anything that is not a test key.
 import { STRIPE_API_VERSION, toForm } from "@/lib/stripe/test-rest";
 
+/** "live" unless BOOKING_PAYMENTS_MODE=test (set on preview only, to rehearse the real code with a test key). */
+export function paymentsMode(): "live" | "test" { return process.env.BOOKING_PAYMENTS_MODE === "test" ? "test" : "live"; }
+
 export function getLiveKey(): string {
-  const k = process.env.STRIPE_LIVE_SECRET_KEY ?? "";
-  if (!/^(sk|rk)_live_/.test(k)) throw new Error("stripe_live_key_missing_or_not_live");
+  const test = paymentsMode() === "test";
+  const k = (test ? process.env.STRIPE_TEST_SECRET_KEY : process.env.STRIPE_LIVE_SECRET_KEY) ?? "";
+  if (!new RegExp(`^(sk|rk)_${test ? "test" : "live"}_`).test(k)) throw new Error("stripe_key_missing_or_wrong_mode");
   return k;
 }
 

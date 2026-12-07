@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+type Sched = { kind: string; currency: string; payments: { seq: number; amountCents: number; dueAt: string }[] };
 
 /** Shown only when live booking payments are switched on for this retreat. Server decides price, account and policy. */
 export function PayDepositButton({ retreatSlug, departureId, policyText, depositLabel }: { retreatSlug: string; departureId: string; policyText: string; depositLabel?: string }) {
@@ -8,6 +10,14 @@ export function PayDepositButton({ retreatSlug, departureId, policyText, deposit
   const [accept, setAccept] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [sched, setSched] = useState<Sched | null>(null);
+  useEffect(() => {
+    if (!open || sched) return;
+    fetch("/api/checkout/deposit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preview: true, retreatSlug, departureId }) })
+      .then((r) => r.json()).then((j) => j.schedule && setSched(j.schedule)).catch(() => {});
+  }, [open, sched, retreatSlug, departureId]);
+  const fmt = (c: number, cur: string) => new Intl.NumberFormat("en-IE", { style: "currency", currency: cur.toUpperCase() }).format(c / 100);
+  const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   async function go(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr("");
@@ -25,9 +35,15 @@ export function PayDepositButton({ retreatSlug, departureId, policyText, deposit
       <label>Your email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
       <details><summary>Cancellation policy</summary><p style={{ whiteSpace: "pre-wrap" }}>{policyText}</p></details>
       <label><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> I have read and accept the cancellation policy.</label>
-      <p className="lp-fine">You pay a 40% deposit now. The balance is due 30 days before the retreat and we email you a payment link.</p>
+      {sched ? (
+        <div className="lp-fine">
+          <p><strong>Your payments</strong></p>
+          <ul>{sched.payments.map((p) => (<li key={p.seq}>{fmt(p.amountCents, sched.currency)}, {p.seq === 1 ? "today" : `due ${day(p.dueAt)}`}</li>))}</ul>
+          {sched.payments.length > 1 && <p>We email you a payment link before each later payment is due.</p>}
+        </div>
+      ) : (<p className="lp-fine">Loading your payment schedule...</p>)}
       {err && <p role="alert">{err}</p>}
-      <button type="submit" className="lp-button" disabled={busy || !accept}>{busy ? "Opening secure payment..." : "Continue to secure payment"}</button>
+      <button type="submit" className="lp-button" disabled={busy || !accept || !sched}>{busy ? "Opening secure payment..." : "Continue to secure payment"}</button>
     </form>
   );
 }
