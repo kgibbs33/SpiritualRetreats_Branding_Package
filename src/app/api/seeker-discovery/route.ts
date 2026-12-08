@@ -95,11 +95,19 @@ export async function POST(request: Request) {
       );
     }
 
+    if (d.marketingConsent) {
+      // Separate, optional record: newsletter subscription (duplicates ignored).
+      const { error: nlErr } = await supabase
+        .from("newsletter_subscriptions")
+        .insert({ email: d.email.toLowerCase().trim() });
+      if (nlErr && nlErr.code !== "23505") console.error("seeker newsletter opt-in:", nlErr);
+    }
+
     await supabase.from("events").insert({
       event_type: "seeker_discovery_submitted",
       entity_type: "seeker_discovery_response",
       entity_id: row.id,
-      payload: { email: d.email, full_name: d.fullName },
+      payload: { email: d.email, full_name: d.fullName, marketing_consent: d.marketingConsent ?? false },
     });
 
     after(async () => {

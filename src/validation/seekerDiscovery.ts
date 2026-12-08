@@ -16,6 +16,27 @@ export const seekerSevenAnswersSchema = z.object({
   budget: z.string().min(1, "Please answer this question").max(TEXT),
 });
 
+/** Questionnaire v2 (07.1): eight questions, stored as structured jsonb. */
+const S = z.string().max(300);
+export const seekerV2AnswersSchema = z.object({
+  version: z.literal(2),
+  intentions: z.array(S).min(1, "Please answer this question").max(3),
+  experience: S.min(1, "Please answer this question"),
+  companions: S.min(1, "Please answer this question"),
+  atmosphere: z.array(S).min(1, "Please answer this question").max(2),
+  surroundings: z.array(S).min(1, "Please answer this question").max(10),
+  durations: z.array(S).min(1, "Please answer this question").max(10),
+  practices: z.array(S).min(1, "Please answer this question").max(20),
+  currency: z.enum(["EUR", "GBP", "USD"]),
+  budget: S.min(1, "Please answer this question"),
+  travelWindow: S.optional().nullable(),
+  preferredDates: z.string().max(300).optional().nullable(),
+  destinations: z.string().max(500).optional().nullable(),
+  openToDestinations: z.boolean().optional().default(false),
+  practical: z.array(S).max(10).optional().default([]),
+  reflection: z.string().max(TEXT).optional().nullable(),
+});
+
 export const seekerDiscoverySchema = z.object({
   fullName: z.string().min(1, "Full name is required").max(120),
   email: z.string().email("Invalid email address"),
@@ -25,7 +46,9 @@ export const seekerDiscoverySchema = z.object({
   destinationRegion: z.string().max(500).optional().nullable(),
   budgetRange: z.string().max(120).optional().nullable(),
   purpose: z.string().max(2000).optional().nullable(),
-  answers: seekerSevenAnswersSchema,
+  answers: z.union([seekerSevenAnswersSchema, seekerV2AnswersSchema]),
+  /** Optional, separate from the guidance request. Never pre-ticked. */
+  marketingConsent: z.boolean().optional().default(false),
   reflectionIntention: z.string().max(TEXT).optional().nullable(),
   reflectionGreatRetreat: z.string().max(TEXT).optional().nullable(),
   reflectionSpecialRequests: z.string().max(TEXT).optional().nullable(),

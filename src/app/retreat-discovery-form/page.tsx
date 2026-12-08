@@ -1,4 +1,4 @@
-import { SeekerDiscoveryForm } from "@/components/seeker/SeekerDiscoveryForm";
+import { SeekerQuestionnaire } from "@/components/seeker/SeekerQuestionnaire";
 
 export default function RetreatDiscoveryFormPage() {
   return (
@@ -43,7 +43,7 @@ export default function RetreatDiscoveryFormPage() {
           <p className="mx-auto mb-8 max-w-md text-center text-stone-600">There are no right or wrong answers. Simply choose what feels most relevant to you right now.</p>
         </div>
 
-        <SeekerDiscoveryForm />
+        <SeekerQuestionnaire />
       </div>
     </div>
   );
