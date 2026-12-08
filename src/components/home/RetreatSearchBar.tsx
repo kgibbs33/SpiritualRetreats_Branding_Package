@@ -32,7 +32,7 @@ export function RetreatSearchBar() {
     destination: "",
     month: "",
     type: "All types",
-    intent: "What are you looking for?",
+    intent: "What are you seeking?",
     budget: "Any budget",
     duration: "Any duration",
   });
@@ -43,7 +43,7 @@ export function RetreatSearchBar() {
     if (form.destination.trim()) params.set("destination", form.destination.trim());
     if (form.month) params.set("month", form.month);
     if (form.type !== "All types") params.set("type", form.type.toLowerCase());
-    if (form.intent !== "What are you looking for?")
+    if (form.intent !== "What are you seeking?")
       params.set("intent", form.intent.toLowerCase());
     if (form.budget !== "Any budget") {
       const band = BUDGET_BANDS.find((b) => b.label === form.budget);
@@ -72,7 +72,7 @@ export function RetreatSearchBar() {
           <input
             id="search-destination"
             type="text"
-            placeholder="Where would you like to go?"
+            placeholder="Where to?"
             value={form.destination}
             onChange={(e) => setForm((f) => ({ ...f, destination: e.target.value }))}
             className={fieldClass}
@@ -109,16 +109,16 @@ export function RetreatSearchBar() {
           </select>
         </div>
 
-        {/* What are you looking for? (intent) */}
+        {/* What are you seeking? (intent) */}
         <div>
-          <label htmlFor="search-intent" className="sr-only">What are you looking for?</label>
+          <label htmlFor="search-intent" className="sr-only">What are you seeking?</label>
           <select
             id="search-intent"
             value={form.intent}
             onChange={(e) => setForm((f) => ({ ...f, intent: e.target.value }))}
             className={fieldClass}
           >
-            <option>What are you looking for?</option>
+            <option>What are you seeking?</option>
             {RETREAT_INTENTS.map((i) => (
               <option key={i} value={i}>
                 {i.charAt(0).toUpperCase() + i.slice(1)}
