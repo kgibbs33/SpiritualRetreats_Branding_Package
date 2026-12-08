@@ -2,7 +2,6 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { CTA } from "@/lib/brand";
 import {
   RETREAT_TYPES,
   RETREAT_INTENTS,
@@ -61,10 +60,10 @@ export function RetreatSearchBar() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="w-full max-w-3xl rounded-2xl bg-white/95 p-4 shadow-lg sm:p-6 backdrop-blur-sm"
+      className="w-full"
       noValidate
     >
-      <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <legend className="sr-only">Search retreats</legend>
 
         {/* Destination */}
@@ -162,17 +161,17 @@ export function RetreatSearchBar() {
         </div>
       </fieldset>
 
-      <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+      <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-between lg:flex-row-reverse">
         <button
           type="submit"
-          className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-sacred-gold px-8 text-base font-semibold text-celestial-navy shadow-sm transition-all hover:bg-sacred-gold/90 hover:scale-[1.02] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-river-teal focus-visible:ring-offset-2 sm:w-auto"
+          className="inline-flex h-12 w-full items-center justify-center rounded-xl sm:w-auto bg-forest-green px-8 text-base font-semibold text-white shadow-sm transition-all hover:bg-forest-green/90 hover:scale-[1.02] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-river-teal focus-visible:ring-offset-2 sm:w-auto"
         >
           Find my retreat
         </button>
         <p className="text-sm text-stone-500">
-          Not sure yet?{" "}
+          Not sure where to begin?{" "}
           <a href="/retreat-discovery-form" className="text-link font-medium">
-            {CTA.FIND_YOUR_PATH}
+            Find Your Light Path →
           </a>
         </p>
       </div>

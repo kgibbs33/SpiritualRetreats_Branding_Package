@@ -6,12 +6,13 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 
 const mainNav = [
   { href: "/#search", label: "Find Your Retreat" },
+  { href: "/retreat-discovery-form", label: "Find Your Light Path" },
   { href: "/about", label: "About" },
   { href: "/retreat-planners", label: "Retreat Planners" },
-  { href: "/help", label: "Help" },
 ];
 
 const otherServices = [
+  { href: "/help", label: "Help" },
   { href: "/find-a-venue", label: "Find a Venue" },
   { href: "/find-a-facilitator", label: "Find a Facilitator" },
   { href: "/partner-with-us", label: "Partner With Us" },

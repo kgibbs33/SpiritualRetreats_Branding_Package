@@ -80,25 +80,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <div className="bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {/* 1 Hero */}
-      <section className="relative isolate overflow-hidden min-h-[34rem] lg:min-h-[80vh]">
+      <section className="relative isolate overflow-hidden min-h-[34rem] lg:min-h-[78vh]">
         <BrandImage slot={IMAGES.homeHero} fill priority sizes="100vw" className="object-[70%_center] md:object-right" />
-        <div aria-hidden className="absolute inset-0 bg-warm-cream/80 sm:hidden" />
-        <div aria-hidden className="hidden sm:block absolute inset-0 bg-[linear-gradient(90deg,#F8F2E7_0%,rgba(248,242,231,0.96)_38%,rgba(248,242,231,0)_60%)]" />
+        <div aria-hidden className="absolute inset-0 bg-[#0b2a20]/65 sm:hidden" />
+        <div aria-hidden className="hidden sm:block absolute inset-0 bg-[linear-gradient(90deg,rgba(8,32,24,0.82)_0%,rgba(8,32,24,0.6)_40%,rgba(8,32,24,0.05)_70%)]" />
         <div className="relative mx-auto flex min-h-[34rem] max-w-7xl items-center px-5 py-16 sm:px-8 lg:min-h-[80vh] lg:px-10">
           <div className="max-w-[36rem] text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8B5E1A]">Transformational retreats worldwide</p>
-            <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl font-bold leading-[1.05] tracking-tight text-forest-green lg:text-7xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/90">Transformational retreats worldwide</p>
+            <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl font-medium leading-[1.05] tracking-tight text-white lg:text-7xl">
               {ideal ? "Find your ideal retreat." : "Leave the noise behind."}
             </h1>
-            <p className="mt-3 font-[family-name:var(--font-display)] text-2xl italic leading-snug text-[#8B5E1A] lg:text-3xl">
+            <p className="mt-3 font-[family-name:var(--font-display)] text-2xl italic leading-snug text-[#E8B84A] lg:text-4xl">
               {ideal ? "Leave the noise behind. Return to what matters." : "Return to what matters."}
             </p>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-700 lg:text-xl">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">
               Discover your ideal retreat in some of the world&apos;s most inspiring places. Reconnect with yourself, restore your balance and explore meaningful experiences that speak to your soul.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a href="#search" className={cta}>Find my retreat</a>
-              <a href={destinations.length > 0 ? "#destinations" : "/retreat-listings"} className="inline-flex h-12 items-center rounded-full border-2 border-forest-green px-8 text-sm font-semibold text-forest-green transition-colors hover:bg-forest-green hover:text-white">
+              <a href="#search" className="inline-flex h-12 items-center rounded-full bg-forest-green px-8 text-sm font-semibold text-white shadow-md ring-1 ring-white/30 transition hover:bg-forest-green/90">Find my retreat →</a>
+              <a href={destinations.length > 0 ? "#destinations" : "/retreat-listings"} className="inline-flex h-12 items-center rounded-full border-2 border-white px-8 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-forest-green">
                 Explore destinations
               </a>
             </div>
@@ -108,10 +108,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
 
       {/* 2 Search */}
       <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-5 pt-10 pb-6 sm:px-8 lg:px-10">
-          <div id="search" className="scroll-mt-24">
-            <p className="mb-1 text-center font-[family-name:var(--font-display)] text-2xl font-semibold text-forest-green">Your journey starts here.</p>
-            <p className="mb-5 text-center text-sm text-stone-600">Find an experience that feels right for you.</p>
+        <div className="mx-auto max-w-7xl px-5 pb-6 sm:px-8 lg:px-10">
+          <div id="search" className="relative z-10 -mt-10 scroll-mt-24 rounded-2xl border border-sage-mist bg-warm-cream p-5 shadow-xl sm:-mt-16 sm:p-7">
+            <p className="font-[family-name:var(--font-display)] text-2xl font-semibold text-celestial-navy">Your journey starts here.</p>
+            <p className="mb-4 text-sm text-stone-600">Find an experience that feels right for you.</p>
             <RetreatSearchBar />
           </div>
         </div>
@@ -124,16 +124,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <p className="mt-3 max-w-2xl text-stone-600">
             Sometimes we need space to breathe. Sometimes we seek clarity, connection or a new beginning. Start with how you want to feel.
           </p>
-          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {INTENTS.map((t) => (
-              <Link key={t.label} href={t.href} className="group overflow-hidden rounded-2xl border border-sage-mist bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
-                <div className="relative h-36 w-full sm:h-48">
-                  <BrandImage slot={{ src: t.img, alt: t.alt }} fill className="transition-transform duration-300 group-hover:scale-105" />
-                </div>
-                <div className="p-4">
-                  <span className="block text-lg font-semibold text-celestial-navy">{t.label}</span>
-                  <span className="mt-1 block text-sm text-stone-600">{t.line}</span>
-                </div>
+              <Link key={t.label} href={t.href} className="group relative block aspect-[3/4] overflow-hidden rounded-2xl shadow-md transition hover:-translate-y-0.5 hover:shadow-xl">
+                <BrandImage slot={{ src: t.img, alt: t.alt }} fill sizes="(min-width:1024px) 16vw, 45vw" className="transition-transform duration-300 group-hover:scale-105" />
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-lg font-semibold leading-tight text-white">
+                  {t.label}
+                  <span aria-hidden className="mb-0.5 flex h-8 w-8 flex-none items-center justify-center rounded-full border border-white/70 text-sm">→</span>
+                </span>
               </Link>
             ))}
           </div>
@@ -152,10 +151,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       {/* 4 Featured retreats */}
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
-          <h2 className={h2}>Your next meaningful experience awaits.</h2>
-          <p className="mt-3 max-w-2xl text-stone-600">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:gap-12">
+          <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8B5E1A]">Featured retreats</p>
+          <h2 className={`${h2} mt-2`}>Your next meaningful experience awaits.</h2>
+          <p className="mt-3 text-stone-600">
             From peaceful mountain sanctuaries to sun-drenched coastal escapes, step away from the everyday and reconnect with what matters.
           </p>
+          <div className="mt-6 hidden lg:block">
+            <Link href="/retreat-listings" className={cta}>Explore all retreats →</Link>
+          </div>
+          </div>
+          <div>
           {featured.length > 0 ? (
             <div className="lp lp-browse mt-8">
               <div className="lp-cards">
@@ -169,8 +176,33 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               New retreats are being added. Tell us what you are looking for and we will point you to the right one.
             </p>
           )}
-          <div className="mt-8">
-            <Link href="/retreat-listings" className={cta}>Explore all retreats</Link>
+          <div className="mt-8 lg:hidden">
+            <Link href="/retreat-listings" className={cta}>Explore all retreats →</Link>
+          </div>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Find Your Light Path banner */}
+      <section aria-labelledby="flp-title" className="bg-forest-green text-white">
+        <div className="mx-auto grid max-w-7xl lg:grid-cols-[1fr_1.4fr]">
+          <div className="relative hidden min-h-[16rem] lg:block">
+            <BrandImage slot={{ src: "/images/sacred-valley.jpg", alt: "Illustrative landscape photo" }} fill sizes="35vw" />
+          </div>
+          <div className="grid gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.6fr_1fr] lg:px-12">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8B84A]">Not sure where to begin?</p>
+              <h2 id="flp-title" className="mt-2 font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">Find Your Light Path</h2>
+              <p className="mt-2 font-[family-name:var(--font-display)] text-xl italic text-[#E8B84A]">Personal guidance to discover the right retreat for you.</p>
+              <p className="mt-3 text-white/90">Answer a few simple questions and a member of our team will personally explore retreat experiences that may suit you.</p>
+              <Link href="/retreat-discovery-form" className="mt-6 inline-flex h-12 items-center rounded-full bg-sacred-gold px-8 text-sm font-semibold text-celestial-navy shadow-md transition hover:bg-sacred-gold/90">Help me find my retreat →</Link>
+            </div>
+            <ul className="space-y-4 self-center border-white/25 text-sm lg:border-l lg:pl-8">
+              {["About 3 minutes", "Personally reviewed", "Free and no obligation"].map((x) => (
+                <li key={x} className="flex items-center gap-3"><span aria-hidden className="flex h-8 w-8 flex-none items-center justify-center rounded-full border border-[#E8B84A] text-[#E8B84A]">✓</span>{x}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -204,9 +236,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
             The most meaningful journeys are not always about how far we travel, but how deeply we reconnect with ourselves. Light Path Retreats brings together inspiring experiences, beautiful spaces and retreat leaders who share a belief in meaningful connection.</p><p className="mt-4 text-lg leading-relaxed text-stone-700">Whether you are seeking stillness, spiritual exploration, personal growth or simply a moment to breathe, we are here to help you discover a retreat that feels right for you.
           </p>
           <p className="mt-4 font-[family-name:var(--font-display)] text-xl italic text-[#8B5E1A]">Find your path. At your own pace.</p>
-          <div className="mt-10 grid grid-cols-2 gap-6 text-left">
-            {PILLARS.map(([t, d]) => (
-              <div key={t}>
+          <div className="mt-10 grid grid-cols-2 gap-6 text-center lg:grid-cols-4 lg:divide-x lg:divide-sage-mist">
+            {PILLARS.map(([t, d], i) => (
+              <div key={t} className="px-2">
+                <svg aria-hidden viewBox="0 0 24 24" className="mx-auto mb-3 h-8 w-8 fill-none stroke-sacred-gold" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  {[<path key="a" d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14zM5 19l7-7" />, <path key="b" d="M3 19l6-10 4 6 3-4 5 8z" />, <path key="c" d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5" />, <path key="d" d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" />][i]}
+                </svg>
                 <h3 className="font-semibold text-celestial-navy">{t}</h3>
                 <p className="mt-1 text-sm text-stone-600">{d}</p>
               </div>
