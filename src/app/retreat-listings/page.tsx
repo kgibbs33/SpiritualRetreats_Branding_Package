@@ -187,7 +187,7 @@ export default async function RetreatListingsPage({ searchParams }: PageProps) {
                   looking for.
                 </p>
                 <Link className="lp-button" href="/retreat-discovery-form">
-                  Find your path →
+                  Find Your Light Path →
                 </Link>
               </div>
             ) : cards.length ? (
@@ -214,7 +214,7 @@ export default async function RetreatListingsPage({ searchParams }: PageProps) {
                 </p>
                 <div className="lp-empty-actions">
                   <Link className="lp-button" href="/retreat-discovery-form">
-                    Find your path →
+                    Find Your Light Path →
                   </Link>
                   {filtered && (
                     <Link
@@ -251,10 +251,10 @@ export default async function RetreatListingsPage({ searchParams }: PageProps) {
               </nav>
             )}
             <div className="lp-match">
-              <h3>Your path doesn’t have to look like anyone else’s.</h3>
-              <p>Share what you need from your time away.</p>
+              <h3>Haven’t found what your soul is looking for?</h3>
+              <p>Tell us what you need from your time away. A member of our team will personally review your request. Free, with no obligation to book.</p>
               <Link href="/retreat-discovery-form">
-                Explore a personal match <span aria-hidden>↗</span>
+                Find Your Light Path <span aria-hidden>↗</span>
               </Link>
             </div>
           </section>
