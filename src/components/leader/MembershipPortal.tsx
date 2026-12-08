@@ -41,7 +41,7 @@ export function MembershipPortal() {
       {m && (
         <>
           <p className="operator-lede">{m.title}</p>
-          <p><strong>Plan:</strong> {m.plan}. Nothing is charged. The Founding Offer covers the first 500 retreats registered by 31 December 2026.</p>
+          <p><strong>Plan:</strong> {m.plan}. Nothing is charged. The Founding Offer makes Bronze free until 31 March 2027. From 1 April 2027 Bronze is €12.22 a month, unless you choose another membership or cancel by 1 March 2027.</p>
           <p>Please read the <a href={m.termsUrl} target="_blank" rel="noreferrer">{m.terms}</a>.</p>
           {m.acceptedAt || msg
             ? <p role="status">You accepted the terms. The team will activate your membership and publish your listing.</p>

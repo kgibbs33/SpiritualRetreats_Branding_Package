@@ -239,7 +239,7 @@ export const HELP_FAQ: FaqGroup[] = [
         q: "Is it free to list?",
         a: ["Details are being finalised. We will publish the answer here as soon as it is confirmed."],
         status: "pending",
-        pendingNote: "Waiting on Andrew and Gordana: free Bronze 90 days vs 12 months. Eligibility is currently the first 500 registrations by 31 Dec 2026.",
+        pendingNote: "Gordana's 7 Dec terms: Bronze free for every approved listing until 31 March 2027, then €12.22 a month from 1 April 2027. No 500 limit.",
       },
       {
         q: "What do Silver and Gold add?",

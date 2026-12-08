@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FoundingCounter } from "@/components/ui/FoundingCounter";
 export function PlannerFees() {
   return <section className="mt-12 space-y-5 rounded-2xl border border-stone-200 bg-[#f6f5ee] p-6 sm:p-8">
     <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#104c3b]">Retreat Leader membership & fees</h2>
@@ -9,8 +8,7 @@ export function PlannerFees() {
       <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Silver</h3><p className="mt-2 text-xl text-[#104c3b]">€49.99 / month</p><p className="mt-3 text-sm text-stone-500">More promotion, paid instead of Bronze, not on top of it. Not available to buy until its services are ready.</p></div>
       <div className="rounded-xl bg-white p-5"><h3 className="font-semibold">Gold</h3><p className="mt-2 text-xl text-[#104c3b]">€129.99 / month</p><p className="mt-3 text-sm text-stone-500">More promotion, paid instead of Bronze, not on top of it. Not available to buy until its services are ready.</p></div>
     </div>
-    <FoundingCounter />
-    <p><strong>Founding offer:</strong> the first 500 retreat listings registered before 31 December 2026 receive Bronze free throughout 2027. Silver and Gold are paid from the start. The 15% booking commission still applies. Bronze charges start in 2028, with at least 30 days' notice.</p>
+    <p><strong>Founding offer:</strong> Bronze is free for every approved listing until 31 March 2027. From 1 April 2027 Bronze is €12.22 a month, unless you choose another membership or cancel. You can cancel by 1 March 2027 and pay nothing. Silver and Gold are paid from the start. The 15% booking commission still applies.</p>
     <ul className="list-disc space-y-3 pl-5 text-sm leading-6">
       <li><strong>Commission:</strong> 15% of the full ticket price for every place booked through the platform, taken from the first guest payment. Stripe card and currency fees are separate, at Stripe's rates.</li>
       <li><strong>Guest payment:</strong> 40% retainer for bookings more than 6 weeks ahead with tickets of €300 or more, unless the planner chooses full payment. Full payment is required within 6 weeks, for tickets under €300, or when the planner chooses it.</li>

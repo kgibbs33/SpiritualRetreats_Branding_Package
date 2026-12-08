@@ -17,7 +17,7 @@ export default function RetreatPlannersPage() {
           List your retreat with Light Path Retreats.
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-stone-600">
-          List and promote your retreats, and find venues and facilitators. The first 500 listings registered before 31 December 2026 receive Bronze free throughout 2027. Booking commission still applies.
+          List and promote your retreats, and find venues and facilitators. Bronze is free for every approved listing until 31 March 2027. Booking commission still applies.
         </p>
         <Link
           href="/retreat-intake-form"
