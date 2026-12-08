@@ -394,7 +394,7 @@ export function SeekerDiscoveryForm() {
   function validateStep0() {
     const e: Record<string, string> = {};
     if (!fullName.trim()) e.fullName = "Please tell us your name";
-    if (!email.trim()) e.email = "We need your email to send the matches";
+    if (!email.trim()) e.email = "We need your email so we can reply";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = "That email doesn't look right";
     return e;
   }
@@ -516,7 +516,7 @@ export function SeekerDiscoveryForm() {
 
             <div className="space-y-1">
               <label htmlFor="seeker-email" className="block text-sm font-semibold text-stone-700">
-                Email — for your matches
+                Email, so we can reply
               </label>
               <input
                 id="seeker-email"
@@ -556,11 +556,11 @@ export function SeekerDiscoveryForm() {
               onClick={handleStep0Continue}
               className="mt-2 w-full rounded-xl bg-forest px-6 py-4 text-base font-semibold text-white shadow-sm transition-all hover:bg-[#345834] hover:shadow-md active:scale-[0.99]"
             >
-              Start — let&apos;s find your retreat →
+              Find My Light Path →
             </button>
 
             <p className="text-center text-xs text-stone-400">
-              No spam. We send your matches and nothing else.
+              No spam. We only use your details to reply to your request.
             </p>
           </div>
         </SlideIn>
@@ -684,7 +684,7 @@ export function SeekerDiscoveryForm() {
                 Almost done — a few final details
               </h2>
               <p className="mt-2 text-sm text-stone-500">
-                Optional but they help us match you well.
+                Optional, but they help us understand what you are looking for.
               </p>
             </div>
 
@@ -791,7 +791,7 @@ export function SeekerDiscoveryForm() {
               onClick={submit}
               className="w-full rounded-xl bg-warm-brown px-6 py-4 text-base font-semibold text-white shadow-md transition-all hover:bg-warm-brown/90 hover:shadow-lg active:scale-[0.99] disabled:opacity-50"
             >
-              {submitting ? "Finding your matches…" : "Send — match me with retreats"}
+              {submitting ? "Sending…" : "Find My Light Path →"}
             </button>
 
             <p className="text-center text-xs text-stone-400">
@@ -799,7 +799,7 @@ export function SeekerDiscoveryForm() {
               <a href="/privacy" className="underline hover:text-stone-600">
                 privacy policy
               </a>
-              . We use your answers only to match you with relevant retreats.
+              . We use your answers only so a member of our team can review your request and suggest retreats that may suit you.
             </p>
 
             <div className="flex items-center justify-between">

@@ -11,8 +11,8 @@ type SourceContent = {
 
 const sourceMap: Record<string, SourceContent> = {
   discovery: {
-    heading: "Your retreat journey starts here",
-    body: "Thank you, we have received your details. Explore retreats while you wait — our team will review your answers.",
+    heading: "Thank you. We have your request.",
+    body: "A member of our team will personally review what you shared and, where suitable retreats are available, get in touch with recommendations. There is no pressure to book. In the meantime, you are welcome to explore retreats yourself.",
     cta: { label: "Browse Retreat Listings", href: "/retreat-listings" },
     secondary: { label: "Back to Home", href: "/" },
   },
