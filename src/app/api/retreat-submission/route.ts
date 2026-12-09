@@ -98,6 +98,11 @@ export async function POST(request: Request) {
       } catch (e) { console.error("leader_payment_profiles insert:", e); }
     }
 
+    const choice = ["bronze_monthly", "bronze_annual", "silver_monthly", "gold_monthly"].includes(body?.membershipChoice) ? body.membershipChoice : "bronze_monthly";
+    await supabase.from("events").insert({
+      event_type: "founding_membership_choice", entity_type: "retreat_submission", entity_id: row.id,
+      payload: { choice, start_confirmed: body?.startConfirmed === true, chosen_at: new Date().toISOString(), note: "Recorded only. No payment or card is taken yet." },
+    });
     await supabase.from("events").insert({
       event_type: "retreat_submission_created",
       entity_type: "retreat_submission",

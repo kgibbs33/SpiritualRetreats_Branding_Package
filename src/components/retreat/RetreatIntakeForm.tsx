@@ -300,6 +300,8 @@ export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestio
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [submitting, setSubmitting] = useState(false);
   const [termsAccepted,setTermsAccepted]=useState(false);
+  const [membershipChoice, setMembershipChoice] = useState("bronze_monthly");
+  const [startConfirm, setStartConfirm] = useState(false);
   const [marketingOptIn,setMarketingOptIn]=useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -401,6 +403,7 @@ export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestio
   async function submit() {
     if (!currentQuestion || currentQuestion.kind !== "details") return;
     if (!termsAccepted) { setErrors({form:"Please agree to the Retreat Leader Terms and read the Privacy Policy."}); return; }
+    if (new Date() >= new Date("2027-03-01T00:00:00Z") && !startConfirm) { setErrors({form:"Please confirm your paid Membership starts on 1 April 2027."}); return; }
     const e = validateQuestion(currentQuestion);
     if (Object.keys(e).length) {
       setErrors(e);
@@ -411,7 +414,7 @@ export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestio
     setErrors({});
 
     const payload = {
-      termsAccepted, marketingOptIn,
+      termsAccepted, marketingOptIn, membershipChoice, startConfirmed: startConfirm,
       contactName: contactName.trim(),
       email: email.trim(),
       company: (honeypotRef.current?.value || "").trim(),
@@ -838,6 +841,16 @@ export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestio
                     </div>
                   </div>
                 )}
+
+                <fieldset className="space-y-3 rounded-xl border border-stone-200 bg-white p-4">
+                  <legend className="px-1 text-sm font-semibold text-stone-700">Your Membership from 1 April 2027</legend>
+                  <p className="text-sm text-stone-600">Bronze is free until 31 March 2027 for every eligible Listing approved and activated by then. Choose the Membership you would like from 1 April 2027. You can change or cancel until 1 March 2027 and pay nothing. We take no payment now.</p>
+                  {[["bronze_monthly","Bronze monthly, €12.22 a month (default)"],["bronze_annual","Bronze annual, €122.22 a year"],["silver_monthly","Silver, €49.99 a month"],["gold_monthly","Gold, €129.99 a month"]].map(([v,l]) => (
+                    <label key={v} className="flex items-center gap-2 text-sm"><input type="radio" name="ri-membership" value={v} checked={membershipChoice === v} onChange={() => setMembershipChoice(v)} /> {l}</label>
+                  ))}
+                  {new Date() >= new Date("2027-02-15T00:00:00Z") && <p className="text-sm text-stone-600">The free period ends on 31 March 2027. Your first payment is on 1 April 2027, for the Membership you chose above.</p>}
+                  {new Date() >= new Date("2027-03-01T00:00:00Z") && <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1" checked={startConfirm} onChange={(e) => setStartConfirm(e.target.checked)} /> I confirm that my selected paid Membership starts on 1 April 2027 and will be charged to my saved card that day.</label>}
+                </fieldset>
 
                 <ListingConsents role="planner" accepted={termsAccepted} onAccepted={setTermsAccepted} marketing={marketingOptIn} onMarketing={setMarketingOptIn} />
 
