@@ -6,6 +6,7 @@ import { sendTeamSubmissionNotification } from "@/lib/mail/team-notification";
 import { publicJsonPostGuards } from "@/lib/request-guards";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { stripeCoverage, STRIPE_STATUS_VALUES } from "@/lib/stripe/countries";
+import { getPublicBaseUrl } from "@/lib/mail/transactional-templates";
 import { fireFormWebhook } from "@/lib/webhooks";
 import {
   retreatSubmissionInsertSchema,
@@ -13,6 +14,13 @@ import {
 } from "@/validation/retreatSubmission";
 
 export const runtime = "nodejs";
+
+function reviewDeadline(): string {
+  const d = new Date();
+  let n = 0;
+  while (n < 3) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) n++; }
+  return d.toISOString().slice(0, 10);
+}
 
 
 export async function POST(request: Request) {
@@ -137,6 +145,11 @@ export async function POST(request: Request) {
             Email: d.email,
             Location: d.location ?? null,
             Payments: paymentFlag,
+            Reference: String(row.id).slice(0, 8).toUpperCase(),
+            Submitted: new Date().toISOString().slice(0, 10),
+            "Review by (3 working days)": reviewDeadline(),
+            Status: "pending",
+            "Review in admin": `${getPublicBaseUrl()}/admin/retreat-submissions?status=pending`,
           },
         });
       } catch (teamErr) {

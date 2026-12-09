@@ -142,9 +142,10 @@ export async function sendRetreatSubmissionUserConfirmation(input: {
   const text = [
     `Hi ${name},`,
     "",
-    "We received your retreat submission details. Our team will review and follow up by email when we can.",
+    "Thank you for introducing your retreat. We have received your registration, and our team will complete the initial review within three working days.",
     "",
     `Retreat: ${input.retreatTitle.trim()}`,
+    `Reference: ${input.submissionId.slice(0, 8).toUpperCase()}`,
     "",
     `Questions? ${SUPPORT}`,
     "",
@@ -154,8 +155,9 @@ export async function sendRetreatSubmissionUserConfirmation(input: {
   const inner = `
     <p style="margin:0 0 16px;font-size:18px;font-weight:600;color:#3d5f3d;">We received your retreat details</p>
     <p style="margin:0 0 12px;">Hi ${safeName},</p>
-    <p style="margin:0 0 12px;color:#57534e;">Thank you for submitting your retreat information. Our team will review it and follow up by email.</p>
+    <p style="margin:0 0 12px;color:#57534e;">Thank you for introducing your retreat. We have received your registration, and our team will complete the initial review within three working days.</p>
     <p style="margin:0 0 8px;color:#44403c;font-size:15px;"><strong>Retreat:</strong> ${title}</p>
+    <p style="margin:0 0 16px;color:#44403c;font-size:15px;"><strong>Reference:</strong> ${escapeHtml(input.submissionId.slice(0, 8).toUpperCase())}</p>
     <p style="margin:0;color:#57534e;font-size:14px;">Questions? <a href="${escapeHtml(supportMailto())}" style="color:#3d5f3d;">${escapeHtml(SUPPORT)}</a></p>
   `;
 
