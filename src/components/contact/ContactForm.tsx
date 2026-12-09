@@ -125,7 +125,7 @@ export function ContactForm() {
           href="/join-our-community"
           className="font-medium text-river-teal hover:underline"
         >
-          Retreat Planner or facilitator
+          Retreat Leader or facilitator
         </Link>{" "}
         (or represent a venue), you can go here.
       </p>

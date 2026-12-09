@@ -27,7 +27,7 @@ export default function HowItWorksPage() {
           <p className="mt-2 leading-relaxed text-stone-700">
             Browse retreats by destination, date, type and budget. Every listing
             describes what is included, the dates available and the price.
-            Details are provided by the retreat planner.
+            Details are provided by the retreat leader.
           </p>
         </div>
 
@@ -35,14 +35,14 @@ export default function HowItWorksPage() {
           <h2 className="text-xl font-semibold text-celestial-navy">2. Book your place</h2>
           <p className="mt-2 leading-relaxed text-stone-700">
             Request a place on the retreat that fits. Our team confirms
-            availability with the planner before anything is finalised.
+            availability with the retreat leader before anything is finalised.
           </p>
         </div>
 
         <div>
           <h2 className="text-xl font-semibold text-celestial-navy">3. Booking and payment</h2>
           <p className="mt-2 leading-relaxed text-stone-700">
-            The planned payment rule is a {dep}% retainer for bookings more than 6 weeks ahead with a ticket of EUR 300 or more, unless the planner chooses full payment. Within 6 weeks, below EUR 300, or where the planner chooses it, the full ticket price is due. Guest payments go to the planner’s own Stripe account; any remaining balance is collected directly by the planner.
+            The planned payment rule is a {dep}% retainer when instalments are available, and guests can always choose to pay in full. The full ticket price is due when booking two calendar months or less before the start, when the ticket is 300 or less in the booking currency, or when the retreat leader offers full payment only. Guest payments go to the retreat leader’s own Stripe account.
           </p>
         </div>
 
@@ -51,14 +51,14 @@ export default function HowItWorksPage() {
             4. {w}-hour cancellation window
           </h2>
           <p className="mt-2 leading-relaxed text-stone-700">
-            For bookings made more than 6 weeks ahead, the planned {w}-hour cancellation window gives a refund less EUR {adminFee} and the actual card processing costs. After the window the booking payment is non-refundable under the standard policy. Bookings within 6 weeks are non-refundable from booking. A planner may offer a more generous policy at their own cost.
+            For bookings made more than two calendar months ahead, the planned {w}-hour cancellation window gives a refund less EUR {adminFee} and the actual card processing costs. After the window the booking payment is non-refundable under the standard policy. Bookings made two calendar months or less before the start are non-refundable from booking. A retreat leader may offer a more generous policy at their own cost.
           </p>
         </div>
 
         <div>
           <h2 className="text-xl font-semibold text-celestial-navy">5. What happens next</h2>
           <p className="mt-2 leading-relaxed text-stone-700">
-            The planner is responsible for delivering the retreat, confirming practical details and collecting any balance. A planner cancellation requires a full guest refund within 14 days under the Retreat Planner Terms.
+            The retreat leader is responsible for delivering the retreat, confirming practical details and collecting any balance. A retreat leader cancellation requires a full guest refund within 14 days under the Retreat Leader Terms.
           </p>
         </div>
       </section>

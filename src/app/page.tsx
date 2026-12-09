@@ -40,8 +40,8 @@ const DESTINATIONS = [
 ];
 
 const PROFESSIONAL = [
-  { title: "For Retreat Planners", text: "Share your passion, reach new audiences and grow your retreat business with purpose.", cta: "List my retreat", href: "/retreat-planners", img: "/images/yoga-retreat.jpg", alt: "Illustrative yoga photo" },
-  { title: "For Venue Owners", text: "Your space could be the setting for someone's next meaningful retreat. Show it to retreat planners looking for places to host.", cta: "List my venue", href: "/find-a-venue", img: "/images/sacred-valley.jpg", alt: "Illustrative landscape photo" },
+  { title: "For Retreat Leaders", text: "Share your passion, reach new audiences and grow your retreat business with purpose.", cta: "List my retreat", href: "/retreat-planners", img: "/images/yoga-retreat.jpg", alt: "Illustrative yoga photo" },
+  { title: "For Venue Owners", text: "Your space could be the setting for someone's next meaningful retreat. Show it to retreat leaders looking for places to host.", cta: "List my venue", href: "/find-a-venue", img: "/images/sacred-valley.jpg", alt: "Illustrative landscape photo" },
   { title: "For Facilitators", text: "Share your expertise, connect with retreat leaders and discover professional opportunities.", cta: "Create my profile", href: "/find-a-facilitator", img: "/images/hero-meditation.jpg", alt: "Illustrative silhouette meditating at sunrise" },
 ];
 

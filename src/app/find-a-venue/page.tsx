@@ -58,7 +58,7 @@ export default function FindAVenuePage() {
           List your venue
         </h2>
         <p className="mt-3 text-stone-700">
-          List your venue and be found by retreat planners. No commission or booking fee is charged on venue bookings. Bronze, Silver and Gold memberships are yearly only; see the fees below.
+          List your venue and be found by retreat leaders. No commission or booking fee is charged on venue bookings. Bronze, Silver and Gold memberships are yearly only; see the fees below.
         </p>
         <Link
           href="/venue-application"
@@ -94,7 +94,7 @@ export default function FindAVenuePage() {
 
       {/* V-07 Reviews — hidden Stage 2 */}
       <p className="mt-8 text-xs text-stone-400">
-        Venue reviews from retreat planners who have booked are coming soon.
+        Venue reviews from retreat leaders who have booked are coming soon.
       </p>
     </div>
   );

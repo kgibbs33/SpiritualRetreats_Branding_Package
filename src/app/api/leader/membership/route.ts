@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const reply = (d: unknown, status = 200) => NextResponse.json(d, { status, headers: PRIVATE_HEADERS });
 const BAD = "This link is invalid, expired or replaced. Ask the Light Path team for a new one.";
-const VERSION = "Retreat Leader Terms v1.0 (30 Nov 2026)";
+const VERSION = "Retreat Leader Terms v1.0 (8 Dec 2026)";
 
 export async function GET(req: Request) {
   const t = await resolveLeaderToken(req, "membership");

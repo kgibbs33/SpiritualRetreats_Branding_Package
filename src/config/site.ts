@@ -45,7 +45,7 @@ export const SITE_CONFIG = {
       first_payment_eur: 400, // 40% of seat price, taken at booking
       lightpath_fee_eur: 150, // 15% of seat price, from the first payment
       first_payment_remainder_eur: 250, // after card/currency costs are deducted
-      remaining_balance_eur: 600, // collected directly by the planner
+      remaining_balance_eur: 600, // collected directly by the retreat leader
     },
   },
 

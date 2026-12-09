@@ -14,7 +14,7 @@ const exploreLinks = [
 ];
 
 const createLinks = [
-  { href: "/retreat-planners", label: "Retreat Planners" },
+  { href: "/retreat-planners", label: "Retreat Leaders" },
   { href: "/partner-with-us", label: "Partner With Us" },
 ];
 

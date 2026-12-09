@@ -400,7 +400,7 @@ export function RetreatIntakeForm({ paymentQuestions = false }: { paymentQuestio
 
   async function submit() {
     if (!currentQuestion || currentQuestion.kind !== "details") return;
-    if (!termsAccepted) { setErrors({form:"Please agree to the Retreat Planner Terms and read the Privacy Policy."}); return; }
+    if (!termsAccepted) { setErrors({form:"Please agree to the Retreat Leader Terms and read the Privacy Policy."}); return; }
     const e = validateQuestion(currentQuestion);
     if (Object.keys(e).length) {
       setErrors(e);

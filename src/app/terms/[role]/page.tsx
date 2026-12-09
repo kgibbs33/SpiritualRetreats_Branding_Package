@@ -17,13 +17,6 @@ export default async function RoleTermsPage({params}:{params:Promise<{role:strin
     <nav aria-label="Other agreements" className="mb-10 flex flex-wrap gap-5 border-y border-stone-200 py-4 text-sm text-[#104c3b]">
       {Object.entries(documents).map(([key,value])=><a key={key} href={`/terms/${key}`} className="underline">{value.title}</a>)}<a href="/privacy" className="underline">Privacy Policy</a>
     </nav>
-    {role==="retreat-planners"&&<aside aria-labelledby="addendum-title" className="mb-10 rounded-xl border border-amber-300 bg-amber-50 p-6 text-[15px] leading-7 text-stone-800">
-      <h2 id="addendum-title" className="text-xl font-semibold text-[#104c3b]">Addendum, 7 December 2026: balance payment link</h2>
-      <p className="mt-2 text-sm text-stone-600">This addendum is added to Version 1.0 below. It does not change the 15% Commission, the 40% Retainer, or clauses 3, 5.12 or 5.14. It will be folded into the next version of the Terms.</p>
-      <p className="mt-4"><strong>5.13B Balance payment link (optional service).</strong> Where the Platform offers it, we send the Guest a secure payment link for the Remaining Balance and an automatic reminder before the due date shown on your Listing. The payment goes to your Stripe Account in the same way as the Retainer, you remain the seller and the merchant of record, and no further Commission is taken on it. The service is a convenience. You remain responsible for your payment schedule and for following up with any Guest who has not paid. We do not guarantee that a Guest will pay or that a link or reminder will be received.</p>
-      <p className="mt-4"><strong>Balance and clause 5.14.</strong> A Remaining Balance paid through the Platform is not a Booking Payment for clause 5.14. It is not refundable under the Cancellation Window and is refunded only under your own cancellation policy (clause 5.21), from your Stripe Account.</p>
-      <p className="mt-4"><strong>Late or unpaid balance.</strong> If a Guest does not pay the Remaining Balance by the due date, you decide whether to send a new link, extend the date or treat the booking under your own policy. Payment links expire after a short time and we can issue a new one on request.</p>
-    </aside>}
     <div className="space-y-10">{doc.pages.map((page,i)=><section key={i} className="border-b border-stone-200 pb-8">
       <p className="mb-5 text-xs uppercase tracking-wider text-stone-400">Page {i+1} of {doc.pages.length}</p>
       <div className="space-y-5 text-[15px] leading-7 text-stone-700">{page.split(/\n\s*\n/).map((paragraph,j)=>{

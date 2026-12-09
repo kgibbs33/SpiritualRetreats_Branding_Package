@@ -42,7 +42,7 @@ export default function FindAFacilitatorPage() {
       {/* FA-03 Membership */}
       <section id="membership" className="mt-16 rounded-2xl border border-sage-mist bg-white p-6 shadow-sm">
         <h2 className="text-2xl font-semibold text-celestial-navy">
-          Join Light Path Retreats and be found by retreat planners
+          Join Light Path Retreats and be found by retreat leaders
         </h2>
         <p className="mt-3 text-stone-700">
           EUR {m.toFixed(2)} per month, or EUR {a.toFixed(2)} per year (two

@@ -4,7 +4,7 @@ import { PlannerFees } from "@/components/ui/RoleFees";
 import { canonicalUrl } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-  title: "Retreat Planners",
+  title: "Retreat Leaders",
   alternates: { canonical: canonicalUrl("/retreat-planners") },
 };
 
