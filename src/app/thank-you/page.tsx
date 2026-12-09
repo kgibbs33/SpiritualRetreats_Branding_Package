@@ -23,8 +23,14 @@ const sourceMap: Record<string, SourceContent> = {
     secondary: { label: "Back to Home", href: "/" },
   },
   "venue-application": {
-    heading: "Your venue application has been submitted",
-    body: "Thank you for telling us about your venue. Our team will review your application and be in touch about the next steps.",
+    eyebrow: "Something beautiful begins here.",
+    heading: "Thank you for introducing your venue.",
+    body: "We are delighted that you would like to become part of Light Path Retreats, and we look forward to discovering the beautiful space you have created.",
+    steps: [
+      ["Check your inbox", "We will send you an acknowledgement of your registration."],
+      ["A personal review", "Our team will personally review your venue and its suitability."],
+      ["Prepare to be discovered", "Once initially approved, we will invite you to create your professional venue listing."],
+    ],
     cta: { label: "Back to Home", href: "/" },
   },
   "facilitator-matching": {

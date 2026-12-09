@@ -1,13 +1,15 @@
 "use client";
 import { ListingConsents } from "@/components/ui/ListingConsents";
 
-import { useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const fieldClass =
   "block w-full rounded-xl border-2 border-sage-mist bg-white px-4 py-3 text-celestial-navy placeholder:text-stone-300 focus:border-river-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-river-teal/30 transition-colors";
 
 const labelClass = "block text-sm font-semibold text-stone-700";
+
+const ErrCtx = createContext<Record<string, string>>({});
 
 function Field({
   id,
@@ -22,6 +24,8 @@ function Field({
   children: React.ReactNode;
   error?: string;
 }) {
+  const errs = useContext(ErrCtx);
+  error = error ?? errs[id];
   return (
     <div className="space-y-1">
       <label htmlFor={id} className={labelClass}>
@@ -31,7 +35,7 @@ function Field({
         )}
       </label>
       {children}
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );
 }
@@ -39,7 +43,10 @@ function Field({
 export function VenueApplicationForm() {
   const router = useRouter();
   const honeypotRef = useRef<HTMLInputElement>(null);
+  const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [step]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [form, setForm] = useState({
@@ -70,14 +77,39 @@ export function VenueApplicationForm() {
   const set = (key: string, value: string | boolean) =>
     setForm((f) => ({ ...f, [key]: value }));
 
+  function validate(s: number): Record<string, string> {
+    const e: Record<string, string> = {};
+    if (s === 1) {
+      if (!form.contactName.trim()) e["va-contactName"] = "Please tell us your full name.";
+      if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) e["va-email"] = "Please enter a valid email address.";
+    }
+    if (s === 2) {
+      if (!form.venueName.trim()) e["va-venueName"] = "Please enter the venue name.";
+      if (!form.relationship) e["va-relationship"] = "Please choose your relationship to the venue.";
+    }
+    if (s === 4 && !form.consent) e.consent = "Please agree to the Venue Terms and read the Privacy Policy.";
+    return e;
+  }
+  function focusFirst(e: Record<string, string>) {
+    const first = Object.keys(e).find((k) => k !== "form");
+    if (!first) return;
+    setTimeout(() => { const el = document.getElementById(first); el?.scrollIntoView({ behavior: "smooth", block: "center" }); el?.focus(); }, 30);
+  }
+  function next() {
+    const e = validate(step);
+    setErrors(e);
+    if (Object.keys(e).length) { focusFirst(e); return; }
+    setStep((s) => Math.min(s + 1, 4));
+  }
+  function back() { setErrors({}); setStep((s) => Math.max(s - 1, 1)); }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrors({});
-
-    if (!form.consent) {
-      setErrors({ form: "Please agree to the Venue Terms and read the Privacy Policy." });
-      return;
-    }
+    if (step < 4) { next(); return; }
+    if (submitting) return;
+    const v = validate(4);
+    setErrors(v);
+    if (Object.keys(v).length) { focusFirst(v); return; }
 
     setSubmitting(true);
 
@@ -116,18 +148,22 @@ export function VenueApplicationForm() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrors({ form: json.error || "Submission failed. Please try again." });
+        setErrors({ form: (json.error || "We could not complete your registration just yet.") + " Please check the details and try again. Nothing you entered has been lost." });
         setSubmitting(false);
         return;
       }
       router.push("/thank-you?source=venue-application");
     } catch {
-      setErrors({ form: "Network error. Please try again." });
+      setErrors({ form: "We could not reach the server. Please check your connection and try again. Nothing you entered has been lost." });
       setSubmitting(false);
     }
   }
 
   return (
+    <ErrCtx.Provider value={errors}>
+    <div ref={topRef} className="mx-auto max-w-3xl px-4 py-10 scroll-mt-24 sm:px-6">
+    <div className="mb-8 text-center"><p className="text-xs font-medium uppercase tracking-wider text-sacred-gold">Let&apos;s begin</p><h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold text-[#104c3b]">Let&apos;s introduce your venue.</h1><p className="mt-2 text-stone-600">Every meaningful experience begins with a special place. We would love to discover yours.</p></div>
+    <div className="mb-6"><div className="mb-2 flex justify-between text-xs font-medium text-stone-500"><span>Step {step} of 4</span><span>{["Your details", "Your venue", "Spaces and facilities", "Pricing and terms"][step - 1]}</span></div><div className="h-1.5 overflow-hidden rounded-full bg-stone-200"><div className="h-full rounded-full bg-[#104c3b] transition-[width] duration-500" style={{ width: `${step * 25}%` }} /></div></div>
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {/* Honeypot */}
       <input
@@ -148,6 +184,7 @@ export function VenueApplicationForm() {
       )}
 
       {/* Contact */}
+{step === 1 && (
       <fieldset className="rounded-2xl border border-sage-mist bg-white p-5 sm:p-6">
         <legend className="px-2 text-sm font-semibold uppercase tracking-wider text-forest-green">
           Your details
@@ -190,8 +227,10 @@ export function VenueApplicationForm() {
           </Field>
         </div>
       </fieldset>
+)}
 
       {/* Venue */}
+{step === 2 && (
       <fieldset className="rounded-2xl border border-sage-mist bg-white p-5 sm:p-6">
         <legend className="px-2 text-sm font-semibold uppercase tracking-wider text-forest-green">
           The venue
@@ -281,8 +320,10 @@ export function VenueApplicationForm() {
           </div>
         </div>
       </fieldset>
+)}
 
       {/* Facilities */}
+{step === 3 && (
       <fieldset className="rounded-2xl border border-sage-mist bg-white p-5 sm:p-6">
         <legend className="px-2 text-sm font-semibold uppercase tracking-wider text-forest-green">
           Facilities &amp; suitability
@@ -367,6 +408,13 @@ export function VenueApplicationForm() {
             />
           
             <p className="mt-1 text-xs text-stone-400">No websites, emails, phone numbers or social links. You can name the venue and town in plain text.</p></Field>
+        </div>
+      </fieldset>
+)}
+{step === 4 && (<>
+      <fieldset className="rounded-2xl border border-sage-mist bg-white p-5 sm:p-6">
+        <legend className="px-2 text-sm font-semibold uppercase tracking-wider text-forest-green">Pricing and your description</legend>
+        <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="va-priceRange" label="Price range">
               <input
@@ -403,15 +451,31 @@ export function VenueApplicationForm() {
         </div>
       </fieldset>
 
+      </>)}
+{step === 4 && (<>
       <ListingConsents role="venue" accepted={form.consent} onAccepted={v=>set("consent",v)} marketing={form.marketingOptIn} onMarketing={v=>set("marketingOptIn",v)} />
-
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex h-14 w-full items-center justify-center rounded-xl bg-sacred-gold px-10 text-base font-semibold text-celestial-navy shadow-sm transition-all hover:bg-sacred-gold/90 sm:hover:scale-[1.02] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-river-teal focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-      >
-        {submitting ? "Submitting…" : "Submit venue application"}
-      </button>
+      {errors.consent && <p id="consent" tabIndex={-1} className="text-sm text-red-600">{errors.consent}</p>}
+</>)}
+      {Object.keys(errors).filter((k) => k !== "form").length > 0 && (
+        <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          Please check the highlighted details to continue:
+          <ul className="mt-1 list-disc pl-5">{Object.entries(errors).filter(([k]) => k !== "form").map(([k, v]) => <li key={k}>{v}</li>)}</ul>
+        </div>
+      )}
+      <div className="flex gap-3">
+        {step > 1 && <button type="button" onClick={back} disabled={submitting} className="rounded-xl border-2 border-stone-200 px-6 py-3 font-semibold text-stone-700 hover:bg-stone-50">&larr; Back</button>}
+        {step < 4 ? (
+          <button type="button" onClick={next} className="flex-1 rounded-xl bg-[#104c3b] px-6 py-3 font-semibold text-white hover:bg-[#0c3a2d]">Continue &rarr;</button>
+        ) : (
+          <button type="submit" disabled={submitting} aria-busy={submitting} className="flex-1 rounded-xl bg-[#104c3b] px-6 py-3 font-semibold text-white hover:bg-[#0c3a2d] disabled:opacity-70">
+            {submitting ? "We are bringing your venue information together..." : "Submit my venue"}
+          </button>
+        )}
+      </div>
+      {submitting && <p role="status" className="text-sm text-stone-600">Please wait while we submit your registration for personal review.</p>}
+      <p className="text-center text-xs text-stone-500">Free to apply. Personally reviewed. No payment required at this stage.</p>
     </form>
+    </div>
+    </ErrCtx.Provider>
   );
 }
