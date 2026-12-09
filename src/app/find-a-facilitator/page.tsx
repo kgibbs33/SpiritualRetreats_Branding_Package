@@ -13,8 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default function FindAFacilitatorPage() {
-  const m = SITE_CONFIG.pricing.facilitator_monthly_eur;
-  const a = SITE_CONFIG.pricing.facilitator_annual_eur;
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <PageJsonLd path="/find-a-facilitator" name="Find a Facilitator" />
@@ -47,8 +45,7 @@ export default function FindAFacilitatorPage() {
           Join Light Path Retreats and be found by retreat leaders
         </h2>
         <p className="mt-3 text-stone-700">
-          EUR {m.toFixed(2)} per month, or EUR {a.toFixed(2)} per year (two
-          months free). No commission on your bookings. Prices are before any applicable tax. Billing starts after approval, when you pay; your profile goes live once payment is received.
+          Facilitator membership pricing will be confirmed before profiles go live. No commission on your bookings. Your profile goes live once your membership is in place.
         </p>
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
           Membership payment is not live yet. Sign-up uses our onboarding form.
