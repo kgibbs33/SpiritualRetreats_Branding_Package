@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { canonicalUrl } from "@/lib/metadata";
 import { BrandImage } from "@/components/ui/BrandImage";
 import { IMAGES } from "@/config/images";
@@ -22,6 +23,7 @@ const GUIDELINES = [
 export default function FindAVenuePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <PageJsonLd path="/find-a-venue" name="Find a Venue" />
       {/* V-01 Hero */}
       <div className="relative -mx-4 -mt-12 h-48 sm:-mx-6 lg:-mx-8"><BrandImage slot={{ ...IMAGES.venueHeader, alt: "A retreat venue" }} fill /></div>
       <section className="text-center mt-8">

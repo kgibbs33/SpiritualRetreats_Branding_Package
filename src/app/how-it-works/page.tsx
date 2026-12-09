@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { SITE_CONFIG } from "@/config/site";
 import { canonicalUrl } from "@/lib/metadata";
 
@@ -14,6 +15,7 @@ export default function HowItWorksPage() {
   const adminFee = SITE_CONFIG.pricing.guest_cancellation_admin_fee_eur;
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <PageJsonLd path="/how-it-works" name="How it works" />
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-celestial-navy sm:text-4xl">
         How it works
       </h1>

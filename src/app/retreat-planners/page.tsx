@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { PlannerFees } from "@/components/ui/RoleFees";
 import { BrandImage } from "@/components/ui/BrandImage";
 import { canonicalUrl } from "@/lib/metadata";
@@ -28,6 +29,7 @@ const STEPS = [
 export default function RetreatPlannersPage() {
   return (
     <div className="bg-white">
+      <PageJsonLd path="/retreat-planners" name="Retreat Leaders" />
       {/* Hero */}
       <section className="bg-[#fdf6ef]">
         <div className="mx-auto grid max-w-6xl md:grid-cols-2">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { canonicalUrl } from "@/lib/metadata";
 import { NewsletterSignup } from "@/components/ui/NewsletterSignup";
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function PartnerWithUsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <PageJsonLd path="/partner-with-us" name="Partner With Us" />
       {/* PW-01 Hero */}
       <section className="text-center">
         <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-celestial-navy sm:text-4xl">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 
 export const metadata: Metadata = {
   title: "Join Our Community",
@@ -55,6 +56,7 @@ const pathways = [
 export default function JoinOurCommunityPage() {
   return (
     <div className="bg-white">
+      <PageJsonLd path="/join-our-community" name="Join Our Community" />
       {/* Hero */}
       <section className="bg-warm-cream py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">

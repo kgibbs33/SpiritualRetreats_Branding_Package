@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { canonicalUrl } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      <PageJsonLd path="/about" name="About us" description="Meet the team behind Light Path Retreats and why we are building a trusted place for spiritual retreats worldwide." type="AboutPage" />
+      {children}
+    </>
+  );
 }

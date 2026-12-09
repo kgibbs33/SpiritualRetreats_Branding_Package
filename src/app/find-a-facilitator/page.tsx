@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { SITE_CONFIG } from "@/config/site";
 
 import { canonicalUrl } from "@/lib/metadata";
@@ -16,6 +17,7 @@ export default function FindAFacilitatorPage() {
   const a = SITE_CONFIG.pricing.facilitator_annual_eur;
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <PageJsonLd path="/find-a-facilitator" name="Find a Facilitator" />
       {/* FA-01 Hero */}
       <div className="relative -mx-4 -mt-12 h-48 sm:-mx-6 lg:-mx-8"><BrandImage slot={{ ...IMAGES.facilitatorHeader, alt: "A facilitator leading a session" }} fill /></div>
       <section className="text-center mt-8">
