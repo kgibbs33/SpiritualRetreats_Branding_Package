@@ -5,7 +5,7 @@ import { GhlForm } from "@/components/ui/GhlForm";
 
 export default async function RetreatIntakeFormPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = (await searchParams) ?? {};
-  const sixStep = process.env.SIX_STEP_REGISTRATION === "1" || sp.flow === "six";
+  const sixStep = process.env.SIX_STEP_REGISTRATION !== "0" && sp.flow !== "old";
   return (
     <GhlForm
       formKey="retreatPlannerIntake"
