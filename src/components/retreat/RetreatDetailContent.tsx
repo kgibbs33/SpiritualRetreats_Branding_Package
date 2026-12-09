@@ -45,11 +45,11 @@ export function RetreatDetailContent({
           </div>
         )}
         <nav className="lp-breadcrumb" aria-label="Breadcrumb">
-          <Link href={returnSearch?`/retreat-listings?${returnSearch}`:"/retreat-listings"}>{returnSearch?"Back to your results":"Discover retreats"}</Link>
+          <Link href={returnSearch?`/retreat-listings?${returnSearch}`:"/retreat-listings"}>{returnSearch?"Back to your results":"Back to Retreats"}</Link>
           <span aria-hidden>›</span>
           <span>{row.type}</span>
         </nav>
-        <span className="lp-eyebrow">{row.type} · Time to reconnect</span>
+        <span className="lp-eyebrow">{[row.location, row.country].filter(Boolean).join(" · ") || row.type}</span>
         <h1>{row.title}</h1>
         <p className="lp-subtitle">
           {[row.location, row.country, row.dates_display]
@@ -81,6 +81,13 @@ export function RetreatDetailContent({
                 </p>
               )}
             </section>
+            {row.operator_name ? (
+              <section className="lp-section" id="people">
+                <span className="lp-eyebrow">The people behind the journey</span>
+                <h2>The people behind your experience.</h2>
+                <p>Your retreat is led by <strong>{row.operator_name}</strong>. Their details are reviewed by our team before a retreat is listed.</p>
+              </section>
+            ) : null}
             {row.inclusions?.length || row.exclusions?.length ? (
               <section className="lp-section" id="included">
                 <h2>What’s part of your time away</h2>
@@ -225,6 +232,12 @@ export function RetreatDetailContent({
                 </p>
               </details>
             </section>
+            <section className="lp-section" id="not-sure">
+              <span className="lp-eyebrow">Not quite sure yet?</span>
+              <h2>Not sure if this is the one?</h2>
+              <p>Take the short Find Your Light Path questionnaire, browse other retreats, or ask our team a question.</p>
+              <p><Link className="lp-button lp-outline" href="/retreat-discovery-form">Find your Light Path</Link>{" "}<Link className="lp-button lp-outline" href="/retreat-listings">Browse retreats</Link>{" "}<Link className="lp-button lp-outline" href="/contact">Ask a question</Link></p>
+            </section>
             <Link className="lp-button lp-outline" href="/retreat-listings">
               ← Back to retreats
             </Link>
@@ -232,7 +245,7 @@ export function RetreatDetailContent({
           <aside className="lp-enquiry">
             <span className="lp-eyebrow">Your next chapter</span>
             {row.price_display ? (
-              <h2>{row.price_display}</h2>
+              <><p className="lp-fine">From</p><h2>{row.price_display}</h2></>
             ) : (
               <h2>Make space for yourself.</h2>
             )}
