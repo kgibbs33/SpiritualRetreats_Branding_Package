@@ -4,6 +4,7 @@ import { getAdminIdentity } from "@/lib/admin/auth";
 import { logAdminAction } from "@/lib/admin/audit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ActivationError, activateFoundingMembership } from "@/lib/leader/activation";
+import { gateEnabled, isVerified, requestVerification } from "@/lib/verification";
 import { createLeaderToken } from "@/lib/leader/tokens";
 import { registrationApprovedEmail, listingApprovedEmail } from "@/lib/mail/approval-templates";
 
@@ -65,6 +66,12 @@ export async function PATCH(
       { error: `This registration is "${sub.status}", so that action is not available.` },
       { status: 409 }
     );
+  }
+
+  // Verification gate (checklist 11, RL 4.1A). Off unless VERIFICATION_GATE_ENABLED=1.
+  if (action === "approve_registration" && gateEnabled() && !(await isVerified("retreat_leader", id))) {
+    const v = await requestVerification("retreat_leader", id);
+    return NextResponse.json({ error: "Verification is not complete yet. Open Verification in the admin menu, review the documents and mark them verified before approving.", verificationUploadUrl: `${new URL(request.url).origin}/verify#${v.token}` }, { status: 409 });
   }
 
   let publishNote = "";

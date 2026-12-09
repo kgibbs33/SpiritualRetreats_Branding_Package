@@ -6,6 +6,8 @@ import { useState } from "react";
 
 const NAV = [
   { label: "Team and activity", href: "/admin/team" },
+  { label: "Verification", href: "/admin/verification" },
+  { label: "Notices", href: "/admin/notices" },
   {label:"Operator invitations",href:"/admin/operator-invites"},
   { label: "Retreat photo slots", href: "/admin/retreat-media" },
   {
