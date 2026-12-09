@@ -7,6 +7,9 @@ type SourceContent = {
   body: string;
   cta: { label: string; href: string };
   secondary?: { label: string; href: string };
+  eyebrow?: string;
+  steps?: [string, string][];
+  links?: { label: string; href: string }[];
 };
 
 const sourceMap: Record<string, SourceContent> = {
@@ -17,10 +20,16 @@ const sourceMap: Record<string, SourceContent> = {
     secondary: { label: "Back to Home", href: "/" },
   },
   "retreat-intake": {
-    heading: "Your retreat has been submitted",
-    body: "Thank you for listing your retreat with us. Our team will review your submission and be in touch to discuss next steps and get your retreat live on the platform.",
-    cta: { label: "Why list with us", href: "/why-work-with-us" },
-    secondary: { label: "Back to Home", href: "/" },
+    eyebrow: "Something beautiful begins here.",
+    heading: "Thank you for introducing your retreat.",
+    body: "We have received your registration. Our team will complete the initial review within three working days.",
+    steps: [
+      ["Check your inbox", "We have sent you an email confirming your registration."],
+      ["We'll personally review your retreat", "A real person on our team reads every registration."],
+      ["Let's prepare your retreat for the world", "After approval you will receive an invitation to create your professional profile and listing."],
+    ],
+    links: [{ label: "Explore venues for future retreats", href: "/find-a-venue" }, { label: "Discover facilitators", href: "/find-a-facilitator" }],
+    cta: { label: "Back to Home", href: "/" },
   },
   "venue-application": {
     eyebrow: "Something beautiful begins here.",
@@ -71,12 +80,28 @@ export default async function ThankYouPage({ searchParams }: Props) {
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
+      {content.eyebrow && <p className="mb-2 text-sm font-medium uppercase tracking-wider text-sacred-gold">{content.eyebrow}</p>}
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-stone-800">
         {content.heading}
       </h1>
       <p className="mt-4 text-[15px] leading-relaxed text-stone-600">
         {content.body}
       </p>
+      {content.steps && (
+        <ol className="mx-auto mt-8 max-w-md space-y-4 text-left">
+          {content.steps.map(([a, b], i) => (
+            <li key={a} className="flex gap-3">
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-forest font-semibold text-white">{i + 1}</span>
+              <div><p className="font-semibold text-stone-800">{a}</p><p className="text-sm text-stone-600">{b}</p></div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {content.links && (
+        <p className="mt-8 flex flex-wrap justify-center gap-5 text-sm">
+          {content.links.map((l) => <Link key={l.href} href={l.href} className="text-forest underline">{l.label}</Link>)}
+        </p>
+      )}
       <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
         <Link
           href={content.cta.href}

@@ -57,7 +57,7 @@ export const retreatSubmissionSchema = retreatSubmissionBase.superRefine((val, c
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           path: [f.key],
-          message: `Please remove websites, email addresses, phone numbers or social links from this field. Add photos and describe the venue in words instead. (Found: ${hit.excerpt})`,
+          message: `Please remove websites, email addresses, phone numbers or social links from this field. (Found: ${hit.excerpt})`,
         });
       }
     }
