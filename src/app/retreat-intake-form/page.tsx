@@ -16,8 +16,7 @@ export default async function RetreatIntakeFormPage({ searchParams }: { searchPa
             List your retreat
           </h1>
           <p className="mt-2 text-stone-600">
-            Submit your retreat for review. We&apos;ll confirm details and listing
-            status (pending → approved) with you by email.
+            {sixStep ? "Introduce your retreat in six short steps. Our team personally reviews every registration." : "Submit your retreat for review. We'll confirm details and listing status (pending → approved) with you by email."}
           </p>
           <div className="mt-10">
             {sixStep ? <RetreatRegistrationFlow /> : <RetreatIntakeForm paymentQuestions={process.env.PAYMENT_QUESTIONS_ENABLED === "true"} />}
