@@ -3,7 +3,6 @@ import Link from "next/link";
 import { PageJsonLd } from "@/components/seo/PageJsonLd";
 import { canonicalUrl } from "@/lib/metadata";
 import { BrandImage } from "@/components/ui/BrandImage";
-import { IMAGES } from "@/config/images";
 import { VenueFees } from "@/components/ui/RoleFees";
 
 export const metadata: Metadata = {
@@ -22,11 +21,11 @@ const GUIDELINES = [
 
 export default function FindAVenuePage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <div>
       <PageJsonLd path="/find-a-venue" name="Find a Venue" />
       {/* V-01 Hero */}
-      <div className="relative -mx-4 -mt-12 h-64 sm:-mx-6 sm:h-80 lg:-mx-8"><BrandImage slot={{ ...IMAGES.venueHeader, alt: "A retreat venue" }} fill priority sizes="100vw" /></div>
-      <section className="-mx-4 bg-[#f6f0e6] px-4 py-10 text-center sm:-mx-6 lg:-mx-8">
+      <div className="relative h-64 sm:h-96"><BrandImage slot={{ src: "/images/preview-stock/madeira.jpg", alt: "Illustrative landscape photo for a retreat venue" }} fill priority sizes="100vw" /></div>
+      <section className="bg-[#f6f0e6] px-4 py-12 text-center">
         <p className="text-xs font-medium uppercase tracking-wider text-sacred-gold">For retreat venue owners</p>
         <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold text-[#104c3b] sm:text-4xl">Beautiful spaces deserve to be discovered.</h1>
         <p className="mx-auto mt-4 max-w-xl text-stone-600">Connect your venue with Retreat Leaders from around the world and become the setting for truly meaningful experiences.</p>
@@ -36,7 +35,7 @@ export default function FindAVenuePage() {
       </section>
 
       {/* V-02 Founding venue invitation */}
-      <section className="-mx-4 bg-[#efe6d6] px-4 py-12 text-center sm:-mx-6 lg:-mx-8">
+      <section className="bg-[#efe6d6] px-4 py-14 text-center">
         <p className="text-xs font-medium uppercase tracking-wider text-sacred-gold">An invitation to our founding venues</p>
         <h2 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold text-[#104c3b] sm:text-3xl">Your first chapter starts here.</h2>
         <p className="mx-auto mt-3 max-w-xl text-stone-700">We are bringing together a beautiful collection of retreat spaces from around the world, and we would love your venue to be part of our journey.</p>
@@ -55,6 +54,7 @@ export default function FindAVenuePage() {
         <p className="mt-3 text-xs text-stone-600">Eligible venues approved and activated by 31 March 2027. Card authorisation is needed at activation. <Link href="/terms/venues" className="underline">Read the Venue Terms</Link></p>
       </section>
 
+      <div className="mx-auto max-w-4xl px-4 pb-16 sm:px-6 lg:px-8">
       {/* V-03 Why join */}
       <section className="mt-14">
         <p className="text-center text-xs font-medium uppercase tracking-wider text-sacred-gold">More than just a venue listing</p>
@@ -110,6 +110,7 @@ export default function FindAVenuePage() {
       <p className="mt-8 text-xs text-stone-400">
         Venue reviews from retreat leaders who have booked are coming soon.
       </p>
+    </div>
     </div>
   );
 }
