@@ -101,7 +101,7 @@ function RetreatSubmissionsPageInner() {
       });
       const json = await res.json();
       if (res.ok) {
-        setActionMsg(action === "approve_registration" ? "Registration approved. It has NOT been published and no email has been sent." : `Saved.${json.note ? " " + json.note : ""}`);
+        setActionMsg(json.leaderLink?.purpose === "membership" && action === "approve_registration" ? "Approved in one step. Not published and no email sent. Secure membership link for the leader (send it once the wording is approved): " + json.leaderLink.url : action === "approve_registration" ? "Registration approved. It has NOT been published and no email has been sent." : `Saved.${json.note ? " " + json.note : ""}`);
         setSelected(null);
         fetchData(page, statusFilter);
       } else {

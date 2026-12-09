@@ -30,6 +30,8 @@ const RULES: Record<Action, { from: string[]; to: string; needsNote?: boolean }>
   activate_founding: { from: ["listing_approved"], to: "membership_active" },
 };
 
+const singleStep = () => process.env.SINGLE_STEP_APPROVAL === "1";
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -43,7 +45,9 @@ export async function PATCH(
   const body = await request.json().catch(() => ({}));
   const raw: string = body?.action ?? "";
   const action = (raw === "approve" ? "approve_registration" : raw) as Action;
-  const rule = RULES[action];
+  const single = action === "approve_registration" && singleStep();
+  // Single-step approval (checklist 8 Dec, RL 4.1, 5.2). Off unless SINGLE_STEP_APPROVAL=1: one approval, then one email with the secure membership link.
+  const rule = single ? { from: ["pending", "awaiting_info"], to: "listing_approved" } : RULES[action];
   if (!rule) {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   }
@@ -117,7 +121,16 @@ export async function PATCH(
 
   // Secure links for the leader. The emails are drafted but NOT sent (dry run) until Gordana approves the wording.
   const origin = new URL(request.url).origin;
-  if (action === "approve_registration" || action === "approve_listing") {
+  if (single) {
+    const { data: person } = await admin.from("retreat_submissions").select("contact_name, email, retreat_title").eq("id", id).single();
+    const token = await createLeaderToken(id, "membership");
+    const url = `${origin}/membership#${token}`;
+    extra.leaderLink = { purpose: "membership", url };
+    if (person) {
+      const mail = listingApprovedEmail({ name: person.contact_name, retreatTitle: person.retreat_title, membershipUrl: url, founding: true });
+      extra.emailDraft = { to: person.email, subject: mail.subject, sent: false };
+    }
+  } else if (action === "approve_registration" || action === "approve_listing") {
     const { data: person } = await admin.from("retreat_submissions").select("contact_name, email, retreat_title").eq("id", id).single();
     const purpose = action === "approve_registration" ? "account" : "membership";
     const token = await createLeaderToken(id, purpose);
