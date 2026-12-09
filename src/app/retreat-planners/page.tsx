@@ -58,7 +58,7 @@ export default function RetreatPlannersPage() {
           <p className="mt-2 text-white/85">For every approved listing until 31 March 2027.</p>
         </div>
         <Link href="/retreat-intake-form" className="mt-8 inline-flex h-12 items-center rounded-xl bg-sacred-gold px-8 text-sm font-semibold text-celestial-navy shadow-md hover:bg-sacred-gold/90">Become a founding Retreat Leader &rarr;</Link>
-        <p className="mt-4 text-sm text-white/75">Standard booking commission applies. Subject to the Retreat Leader Terms.</p>
+        <p className="mt-4 text-sm text-white/75">Subject to the Retreat Leader Terms.</p>
       </section>
 
       {/* Benefits */}
