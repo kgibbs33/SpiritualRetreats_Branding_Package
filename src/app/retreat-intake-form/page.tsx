@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { RetreatIntakeForm } from "@/components/retreat/RetreatIntakeForm";
+import { RetreatRegistrationFlow } from "@/components/retreat/RetreatRegistrationFlow";
 import { GhlForm } from "@/components/ui/GhlForm";
 
-export default function RetreatIntakeFormPage() {
+export default async function RetreatIntakeFormPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = (await searchParams) ?? {};
+  const sixStep = process.env.SIX_STEP_REGISTRATION === "1" || sp.flow === "six";
   return (
     <GhlForm
       formKey="retreatPlannerIntake"
@@ -17,13 +20,15 @@ export default function RetreatIntakeFormPage() {
             status (pending → approved) with you by email.
           </p>
           <div className="mt-10">
-            <RetreatIntakeForm paymentQuestions={process.env.PAYMENT_QUESTIONS_ENABLED === "true"} />
+            {sixStep ? <RetreatRegistrationFlow /> : <RetreatIntakeForm paymentQuestions={process.env.PAYMENT_QUESTIONS_ENABLED === "true"} />}
           </div>
-          <p className="mt-10 text-center text-sm text-stone-500">
-            <Link href="/why-work-with-us" className="text-river-teal hover:underline">
-              ← Back to Why list with us
-            </Link>
-          </p>
+          {!sixStep && (
+            <p className="mt-10 text-center text-sm text-stone-500">
+              <Link href="/why-work-with-us" className="text-river-teal hover:underline">
+                ← Back to Why list with us
+              </Link>
+            </p>
+          )}
         </div>
       }
     />

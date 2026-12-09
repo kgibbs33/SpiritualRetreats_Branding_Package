@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       const first = parsed.error.flatten().fieldErrors;
       const msg = Object.values(first)[0]?.[0] ?? "Validation failed";
-      return NextResponse.json({ error: msg }, { status: 400 });
+      return NextResponse.json({ error: msg, field: Object.keys(first)[0] ?? null }, { status: 400 });
     }
 
     const d = retreatSubmissionInsertSchema.parse(parsed.data);
@@ -103,6 +103,12 @@ export async function POST(request: Request) {
       event_type: "founding_membership_choice", entity_type: "retreat_submission", entity_id: row.id,
       payload: { choice, start_confirmed: body?.startConfirmed === true, chosen_at: new Date().toISOString(), note: "Recorded only. No payment or card is taken yet." },
     });
+    if (body?.registration && typeof body.registration === "object" && JSON.stringify(body.registration).length < 20000) {
+      await supabase.from("events").insert({
+        event_type: "registration_details", entity_type: "retreat_submission", entity_id: row.id,
+        payload: { registration: body.registration },
+      });
+    }
     await supabase.from("events").insert({
       event_type: "retreat_submission_created",
       entity_type: "retreat_submission",
