@@ -9,6 +9,7 @@ const OK = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 /** Secure verification upload. The secure link token is sent in the Authorization header; files go to a private bucket. */
 export async function POST(request: Request) {
+  if (process.env.VERIFICATION_UPLOADS_ENABLED !== "1") return NextResponse.json({ error: "Document upload is not open yet. We will contact you when it is." }, { status: 503 });
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (token.length < 32) return NextResponse.json({ error: "This link is not valid." }, { status: 401 });
   const admin = createAdminClient();

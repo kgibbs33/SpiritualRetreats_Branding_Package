@@ -20,6 +20,11 @@ export default function VerificationPage() {
     const r = await fetch("/api/admin/verifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subjectType: type, subjectId: sid.trim(), email: email.trim() || null }) });
     const j = await r.json(); setMsg(r.ok ? `Secure upload link (send it to them): ${j.uploadUrl}` : j.error); if (r.ok) load();
   }
+  async function removeDoc(documentId: string) {
+    if (!window.confirm("Remove this document permanently?")) return;
+    const r = await fetch("/api/admin/verifications", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ documentId }) });
+    if (!r.ok) setMsg((await r.json()).error); else load();
+  }
   async function set(id: string, status: string) {
     const note = status === "verified" ? "" : window.prompt("Add a note (required):") ?? "";
     if (status !== "verified" && !note) return;
@@ -42,7 +47,7 @@ export default function VerificationPage() {
         <div key={v.id} className="rounded-xl border bg-white p-4 text-sm">
           <div className="flex flex-wrap justify-between gap-2"><strong>{v.subject_type.replace("_", " ")} · {v.subject_id}</strong><span className="rounded bg-stone-100 px-2 py-0.5">{v.status}</span></div>
           {v.contact_email && <p className="text-stone-500">{v.contact_email}</p>}
-          <ul className="mt-2 list-disc pl-5">{v.documents.map((d) => <li key={d.id}>{d.doc_type.replace(/_/g, " ")}: {d.url ? <a className="underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.filename}</a> : d.filename}</li>)}{v.documents.length === 0 && <li className="list-none text-stone-500">No documents yet.</li>}</ul>
+          <ul className="mt-2 list-disc pl-5">{v.documents.map((d) => <li key={d.id}>{d.doc_type.replace(/_/g, " ")}: {d.url ? <a className="underline" href={d.url} target="_blank" rel="noopener noreferrer">{d.filename}</a> : d.filename} <button className="ml-2 text-red-700 underline" onClick={() => removeDoc(d.id)}>Remove</button></li>)}{v.documents.length === 0 && <li className="list-none text-stone-500">No documents yet.</li>}</ul>
           {v.admin_notes && <p className="mt-2 text-stone-600">Note: {v.admin_notes}</p>}
           <div className="mt-3 flex gap-2"><button onClick={() => set(v.id, "verified")} className="rounded bg-forest px-3 py-1 text-white">Mark verified</button><button onClick={() => set(v.id, "more_info")} className="rounded border px-3 py-1">Ask for more</button><button onClick={() => set(v.id, "rejected")} className="rounded border px-3 py-1">Reject</button></div>
         </div>))}</div>

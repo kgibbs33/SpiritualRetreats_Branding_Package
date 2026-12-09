@@ -50,3 +50,19 @@ export async function PATCH(request: Request) {
   await logAdminAction(who, { action: `verification_${status}`, entityType: "professional_verification", entityId: b.id, note: note || null });
   return NextResponse.json({ ok: true });
 }
+
+/** Remove one uploaded document (file and record). Admins only. */
+export async function DELETE(request: Request) {
+  const who = await getAdminIdentity();
+  if (!who) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const b = await request.json().catch(() => ({}));
+  if (typeof b.documentId !== "string") return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const admin = createAdminClient();
+  const { data: d } = await admin.from("verification_documents").select("id,storage_path,verification_id").eq("id", b.documentId).maybeSingle();
+  if (!d) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  const { error: sErr } = await admin.storage.from("verification-docs").remove([d.storage_path]);
+  if (sErr) return NextResponse.json({ error: "Could not remove the file." }, { status: 500 });
+  await admin.from("verification_documents").delete().eq("id", d.id);
+  await logAdminAction(who, { action: "verification_document_removed", entityType: "professional_verification", entityId: d.verification_id, note: null });
+  return NextResponse.json({ ok: true });
+}
