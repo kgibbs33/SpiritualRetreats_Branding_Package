@@ -9,12 +9,14 @@ export function RetreatDetailContent({
   departures,
   hasAdmin = false,
   pay,
+  profile = {},
 }: {
   row: RetreatRow;
   returnSearch?:string;
   departures: DepartureRow[];
   hasAdmin?: boolean;
   pay?: { policyText: string } | null;
+  profile?: Record<string, string>;
 }) {
   const previewOnly = Boolean(row.previewOnly);
   const photos = [
@@ -81,11 +83,33 @@ export function RetreatDetailContent({
                 </p>
               )}
             </section>
-            {row.operator_name ? (
+            {(row.operator_name || profile.leaderBio || profile.leaderExperience) ? (
               <section className="lp-section" id="people">
                 <span className="lp-eyebrow">The people behind the journey</span>
                 <h2>The people behind your experience.</h2>
-                <p>Your retreat is led by <strong>{row.operator_name}</strong>. Their details are reviewed by our team before a retreat is listed.</p>
+                {row.operator_name && <p>Your retreat is led by <strong>{row.operator_name}</strong>. Their details are reviewed by our team before a retreat is listed.</p>}
+                {profile.leaderBio && <p className="lp-description" style={{ whiteSpace: "pre-line" }}>{profile.leaderBio}</p>}
+                {profile.leaderExperience && <><h3>Experience and qualifications</h3><p style={{ whiteSpace: "pre-line" }}>{profile.leaderExperience}</p></>}
+              </section>
+            ) : null}
+            {(profile.venueName || profile.venueDescription || profile.accommodation) ? (
+              <section className="lp-section" id="venue">
+                <span className="lp-eyebrow">A place to feel at home</span>
+                <h2>{profile.venueName || "Your home away from home."}</h2>
+                {profile.venueDescription && <p style={{ whiteSpace: "pre-line" }}>{profile.venueDescription}</p>}
+                {profile.accommodation && <><h3>Accommodation</h3><p style={{ whiteSpace: "pre-line" }}>{profile.accommodation}</p></>}
+              </section>
+            ) : null}
+            {profile.suitability ? (
+              <section className="lp-section" id="suitability">
+                <h2>Is this experience right for you?</h2>
+                <p style={{ whiteSpace: "pre-line" }}>{profile.suitability}</p>
+              </section>
+            ) : null}
+            {profile.practicalInfo ? (
+              <section className="lp-section" id="practical">
+                <h2>Practical information</h2>
+                <p style={{ whiteSpace: "pre-line" }}>{profile.practicalInfo}</p>
               </section>
             ) : null}
             {row.inclusions?.length || row.exclusions?.length ? (
@@ -223,6 +247,10 @@ export function RetreatDetailContent({
                   {previewOnly ? "This is a review-only listing. Photos, programme details and operator checks must be completed before enquiries or bookings open." : "Use the enquiry button to ask about dates, rooms, access needs or the programme. The team will confirm the details with you."}
                 </p>
               </details>
+              {profile.faq && profile.faq.split(/\n\s*\n/).filter(Boolean).map((p, i) => {
+                const [q, ...rest] = p.split("\n");
+                return <details key={`faq-${i}`}><summary>{q}</summary><p style={{ whiteSpace: "pre-line" }}>{rest.join("\n") || "Ask the team for details."}</p></details>;
+              })}
               <details>
                 <summary>What are the booking and cancellation terms?</summary>
                 <p>

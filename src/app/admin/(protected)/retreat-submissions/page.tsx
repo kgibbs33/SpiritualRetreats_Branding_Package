@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState, useCallback, useTransition } from "react";
+import { PROFILE_FIELDS } from "@/lib/leader/profile-labels";
 import { useSearchParams, useRouter } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -24,6 +25,7 @@ type Submission = {
   review_overdue?: boolean;
   review_clock_paused?: boolean;
   reviewed_by_name?: string | null;
+  listing_profile?: Record<string, string>;
 };
 
 type Activity = { id: string; admin_name: string; action: string; from_status: string | null; to_status: string | null; note: string | null; created_at: string };
@@ -234,6 +236,14 @@ function RetreatSubmissionsPageInner() {
               {selected.description && (
                 <Section label="Description">
                   <p className="text-sm text-foreground leading-relaxed">{selected.description}</p>
+                </Section>
+              )}
+
+              {PROFILE_FIELDS.some(([k]) => selected.listing_profile?.[k]) && (
+                <Section label="Leader's detailed listing (profile)">
+                  {PROFILE_FIELDS.filter(([k]) => selected.listing_profile?.[k]).map(([k, label]) => (
+                    <div key={k} className="mb-3"><p className="text-xs font-semibold text-muted">{label}</p><p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{selected.listing_profile![k]}</p></div>
+                  ))}
                 </Section>
               )}
 

@@ -12,6 +12,7 @@ import { getAdminSession } from "@/lib/admin/auth";
 import { BRAND_NAME } from "@/lib/brand";
 import { RetreatDetailContent } from "@/components/retreat/RetreatDetailContent";
 import "@/app/retreat-design.css";
+import { cleanProfile, type ListingProfile } from "@/lib/leader/profile-labels";
 import type { RetreatRow, DepartureRow } from "@/lib/retreats/types";
 
 type Props = {
@@ -87,8 +88,21 @@ export default async function RetreatDetailPage({
     if (data?.policy_text) pay = { policyText: data.policy_text };
   }
 
+  let profile: ListingProfile = {};
+  if (!row.previewOnly) {
+    try {
+      const admin = createAdminClient();
+      const { data: src } = await admin.from("retreats").select("source_submission_id").eq("id", row.id).maybeSingle();
+      if (src?.source_submission_id) {
+        const { data: d } = await admin.from("listing_drafts").select("details, submitted_at").eq("submission_id", src.source_submission_id).maybeSingle();
+        if (d?.submitted_at) profile = cleanProfile(d.details);
+      }
+    } catch { /* the page works without the profile */ }
+  }
+
   return (
     <RetreatDetailContent
+      profile={profile}
       returnSearch={milestonePreviewEnabled()&&typeof sp.search==="string"?searchParamsFor(parseRetreatListParams(Object.fromEntries(new URLSearchParams(sp.search).keys().map(k=>[k,new URLSearchParams(sp.search as string).getAll(k)])))).toString():undefined}
       row={row}
       departures={departures}

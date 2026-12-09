@@ -20,7 +20,7 @@ const FIELDS: [string, string, boolean][] = [
   ["accommodation", "Accommodation (room types and what guests can expect)", true],
   ["suitability", "Is this retreat right for me? Who it suits and any requirements", true],
   ["practicalInfo", "Practical information (travel, arrival, what to bring)", true],
-  ["faq", "Common questions and your answers (one question and answer per paragraph)", true],
+  ["faq", "Common questions and your answers (write the question on the first line and the answer under it, with a blank line between questions)", true],
   ["plantMedicine", "Plant medicine or similar: details, if any", false],
 ];
 
