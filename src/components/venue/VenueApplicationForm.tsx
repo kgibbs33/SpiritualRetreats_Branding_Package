@@ -248,7 +248,7 @@ export function VenueApplicationForm() {
             />
           
             <p className="mt-1 text-xs text-stone-400">No websites, emails, phone numbers or social links. You can name the venue and town in plain text.</p></Field>
-          <Field id="va-relationship" label="Your relationship to the property">
+          <Field id="va-relationship" label="Your relationship to the property" required>
             <select
               id="va-relationship"
               value={form.relationship}

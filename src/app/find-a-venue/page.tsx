@@ -74,6 +74,68 @@ export default function FindAVenuePage() {
         </div>
       </section>
 
+      {/* Suitable venue types */}
+      <section className="mt-14">
+        <p className="text-center text-xs font-medium uppercase tracking-wider text-sacred-gold">Spaces with purpose</p>
+        <h2 className="mt-2 text-center font-[family-name:var(--font-display)] text-2xl font-semibold text-[#104c3b] sm:text-3xl">Every meaningful experience begins somewhere.</h2>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {["Dedicated retreat centres", "Boutique hotels and wellness resorts", "Private estates and retreat villas", "Eco-lodges and nature retreats", "Country houses and converted barns", "Spiritual and meditation centres"].map((v) => (
+            <div key={v} className="flex h-24 items-center justify-center rounded-xl bg-[#f6f0e6] p-3 text-center text-sm font-medium text-[#104c3b]">{v}</div>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-sm text-stone-600">Your venue does not need to fit a particular style or definition of luxury. What matters is its suitability for hosting retreats.</p>
+        <div className="mt-5 text-center"><Link href="/venue-application" className="inline-flex h-12 items-center rounded-xl bg-[#104c3b] px-8 text-sm font-semibold text-white hover:bg-[#0c3a2d]">Introduce my venue</Link></div>
+      </section>
+
+      {/* Zero commission */}
+      <section className="mt-14 rounded-2xl bg-[#104c3b] px-6 py-12 text-center text-white">
+        <p className="text-xs font-medium uppercase tracking-wider text-sacred-gold">Your business. Your freedom.</p>
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold sm:text-3xl">Your venue. Your relationships. Your revenue.</h2>
+        <p className="mx-auto mt-3 max-w-lg text-white/85">We believe you should remain in control of your business.</p>
+        <p className="mt-4 font-[family-name:var(--font-display)] text-4xl font-semibold text-sacred-gold">0% commission</p>
+        <p className="mx-auto mt-3 max-w-lg text-white/85">Agree your own arrangements, manage your own bookings and keep your venue booking revenue without paying us a booking commission.</p>
+        <p className="mt-5 italic text-white/90">You create the space. We help people discover it.</p>
+      </section>
+
+      {/* How it works */}
+      <section className="mt-14">
+        <p className="text-center text-xs font-medium uppercase tracking-wider text-sacred-gold">Your journey with us</p>
+        <h2 className="mt-2 text-center font-[family-name:var(--font-display)] text-2xl font-semibold text-[#104c3b] sm:text-3xl">From beautiful space to meaningful connections.</h2>
+        <ol className="mx-auto mt-8 grid max-w-3xl gap-5 sm:grid-cols-2">
+          {[["Introduce your venue", "Tell us a little about your beautiful space."], ["A personal review", "Our team reviews your venue and its suitability."], ["Create your venue listing", "Bring your space to life with photographs and descriptions."], ["Final approval", "We personally review your completed listing."], ["Choose your membership", "Select the membership that suits your business."], ["Be discovered", "Become part of the Light Path Retreats collection."]].map(([h, d], i) => (
+            <li key={h} className="flex gap-3"><span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#f1e8d8] font-semibold text-[#104c3b]">{i + 1}</span><div><h3 className="font-semibold text-[#104c3b]">{h}</h3><p className="text-sm text-stone-600">{d}</p></div></li>
+          ))}
+        </ol>
+        <p className="mt-6 text-center text-sm text-stone-600">Free to apply. Personally reviewed. No payment required during application.</p>
+      </section>
+
+      <VenueFees />
+      <p className="mt-3 text-center text-sm text-stone-600">Own several venues? Gold covers up to five approved venues, which works out at €238 per venue a year at the full Gold price. Choosing a membership when you register records interest only. No payment is taken before final approval.</p>
+
+      {/* FAQ */}
+      <section className="mt-14">
+        <h2 className="text-center font-[family-name:var(--font-display)] text-2xl font-semibold text-[#104c3b]">A little more clarity.</h2>
+        <div className="mx-auto mt-6 max-w-2xl divide-y divide-stone-200 rounded-2xl border border-stone-200 bg-white">
+          {[
+            ["Does Light Path Retreats take commission on venue bookings?", "No. Your only fee is your annual membership. We do not take a percentage of your venue booking revenue (Venue Terms, clause 3.2)."],
+            ["Do I need to pay to register my venue?", "No. Applying is free. No payment is taken during application."],
+            ["Can I list more than one venue?", "Yes. A Gold membership covers between one and five approved venues, and you can hold more than one membership."],
+            ["What is the Founding Venue offer?", "Every eligible venue approved and activated by 31 March 2027 receives Bronze free until 31 March 2027. There is no limit on the number of venues."],
+            ["Can I cancel my membership?", "Yes. Cancel or downgrade at least 30 days before your renewal date. Memberships are non-refundable."],
+          ].map(([q, a]) => (
+            <details key={q} className="group px-5 py-4"><summary className="cursor-pointer font-medium text-[#104c3b]">{q}</summary><p className="mt-2 text-sm text-stone-600">{a}</p></details>
+          ))}
+        </div>
+      </section>
+
+      {/* Final invitation */}
+      <section className="mt-14 rounded-2xl bg-[#104c3b] px-6 py-12 text-center text-white">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold sm:text-3xl">Somewhere, someone is looking for a space just like yours.</h2>
+        <p className="mx-auto mt-3 max-w-lg text-white/85">We would love to discover your venue and explore how we can help bring more meaningful experiences to your beautiful space.</p>
+        <Link href="/venue-application" className="mt-6 inline-flex h-12 items-center rounded-xl bg-sacred-gold px-8 text-sm font-semibold text-celestial-navy">List my venue</Link>
+        <p className="mt-3 text-sm text-white/75">Free to apply. No booking commission. <Link href="/help" className="underline">Have further questions? We are here to help.</Link></p>
+      </section>
+
       {/* V-04 Browse venues */}
       <section className="mt-14 rounded-2xl border border-sage-mist bg-warm-cream p-8 text-center">
         <h2 className="text-xl font-semibold text-celestial-navy">Looking for a venue for your retreat?</h2>
@@ -104,7 +166,6 @@ export default function FindAVenuePage() {
         provided by the venue owner.
       </section>
 
-      <VenueFees />
 
       {/* V-07 Reviews — hidden Stage 2 */}
       <p className="mt-8 text-xs text-stone-400">
