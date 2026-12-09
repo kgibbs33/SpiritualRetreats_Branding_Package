@@ -13,6 +13,14 @@ const FIELDS: [string, string, boolean][] = [
   ["excluded", "What is not included (one per line)", true],
   ["programme", "Daily programme", true],
   ["soldElsewhere", "Where else is this retreat sold? (the price must match)", false],
+  ["leaderBio", "About you: your biography and personal approach", true],
+  ["leaderExperience", "Your experience and qualifications", true],
+  ["venueName", "Venue name", false],
+  ["venueDescription", "The venue and its surroundings", true],
+  ["accommodation", "Accommodation (room types and what guests can expect)", true],
+  ["suitability", "Is this retreat right for me? Who it suits and any requirements", true],
+  ["practicalInfo", "Practical information (travel, arrival, what to bring)", true],
+  ["faq", "Common questions and your answers (one question and answer per paragraph)", true],
   ["plantMedicine", "Plant medicine or similar: details, if any", false],
 ];
 
@@ -58,9 +66,10 @@ export function LeaderPortal() {
       {msg && <p role="status" className="operator-success">{msg}</p>}
       {status && !editable && <p role="status">{status === "submitted" || status === "listing_submitted" ? "Your listing is with the team for final review. You will get an email when there is news." : `Current status: ${status.replace(/_/g, " ")}.`}</p>}
       {editable && (
-        <form onSubmit={(e) => e.preventDefault()}>
+        <form onSubmit={(e) => e.preventDefault()} className="operator-panel">
+          <p className="operator-note"><strong>Your professional space.</strong>Take your time. Save a draft whenever you like, nothing is published until our team approves it. Photographs of you and your venue are added in a later step; you do not need them now.</p>
           {FIELDS.map(([k, label, multi]) => (
-            <label key={k} style={{ display: "block", margin: "14px 0" }}>
+            <label key={k}>
               <span>{label}</span>
               {multi
                 ? <textarea rows={5} value={String(details[k] ?? "")} onChange={(e) => setDetails({ ...details, [k]: e.target.value })} style={{ width: "100%" }} />
