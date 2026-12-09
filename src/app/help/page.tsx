@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HELP_FAQ } from "@/content/help-faq";
+import { canonicalUrl } from "@/lib/metadata";
 
 // Questions whose answers depend on open business decisions show a neutral line only.
 // The internal notes in the content file are never rendered.
 export const metadata: Metadata = {
   title: "Help for retreat leaders",
   description: "Answers to common questions about listing your retreat on Light Path Retreats.",
+  alternates: { canonical: "/help" },
 };
 
 export default function HelpPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebPage", name: "Help for retreat leaders", url: canonicalUrl("/help"), description: "Answers to common questions about listing your retreat on Light Path Retreats." }).replace(/</g, "\\u003c") }} />
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold text-celestial-navy sm:text-4xl">
         Help for retreat leaders
       </h1>

@@ -6,7 +6,7 @@ import { isDemoRetreatHref } from "@/lib/retreats/demo-records";
 export const revalidate = 3600;
 
 const STATIC_PATHS = [
-  "/", "/retreat-listings", "/retreat-planners", "/find-a-venue", "/find-a-facilitator", "/facilitator-directory",
+  "/", "/retreat-planners", "/find-a-venue", "/find-a-facilitator", "/facilitator-directory",
   "/how-it-works", "/help", "/about", "/about/our-story", "/contact", "/education", "/partner-with-us", "/join-our-community",
   "/terms", "/privacy", "/cookies", "/retreat-intake-form", "/retreat-discovery-form", "/venue-application",
 ];
