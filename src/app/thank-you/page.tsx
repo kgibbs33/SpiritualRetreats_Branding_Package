@@ -84,7 +84,7 @@ export default async function ThankYouPage({ searchParams }: Props) {
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-stone-800">
         {content.heading}
       </h1>
-      <p className="mt-4 text-[15px] leading-relaxed text-stone-600">
+      <p className="mt-4 text-[20px] leading-relaxed text-stone-600">
         {content.body}
       </p>
       {content.steps && (

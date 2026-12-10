@@ -66,7 +66,7 @@ export function FacilitatorCard({
             </h3>
             {/* FIX G-15: verified badge removed from public cards */ null}
             {openToWork && (
-              <span className="shrink-0 rounded-full bg-warm-brown/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warm-brown">
+              <span className="shrink-0 rounded-full bg-warm-brown/10 px-2 py-0.5 text-[13px] font-semibold uppercase tracking-wide text-warm-brown">
                 Open
               </span>
             )}

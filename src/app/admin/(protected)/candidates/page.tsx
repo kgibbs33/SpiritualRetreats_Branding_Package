@@ -202,7 +202,7 @@ export default function CandidatesPage() {
                         <div className="flex items-center gap-2 flex-wrap">
                           {row.retreat_name}
                           {needsEnhancedReview(row) && (
-                            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Enhanced review required</span>
+                            <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[13px] font-semibold text-amber-700">Enhanced review required</span>
                           )}
                         </div>
                       </td>

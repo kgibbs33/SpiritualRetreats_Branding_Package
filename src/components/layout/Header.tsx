@@ -20,7 +20,7 @@ const otherServices = [
 ];
 
 const linkUnderline =
-  "relative shrink-0 whitespace-nowrap px-1 py-2.5 text-[15px] font-semibold tracking-tight text-river-teal transition-colors duration-200 hover:text-forest-green motion-reduce:transition-none 2xl:text-base after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-forest-green after:transition-[width] after:duration-200 motion-reduce:after:transition-none hover:after:w-full after:content-['']";
+  "relative shrink-0 whitespace-nowrap px-1 py-2.5 text-[20px] font-semibold tracking-tight text-river-teal transition-colors duration-200 hover:text-forest-green motion-reduce:transition-none 2xl:text-base after:pointer-events-none after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-forest-green after:transition-[width] after:duration-200 motion-reduce:after:transition-none hover:after:w-full after:content-['']";
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -119,7 +119,7 @@ export function Header() {
           <div className="col-start-3 flex shrink-0 items-center justify-end gap-3 xl:col-auto xl:pl-2">
             <Link
               href="/#search"
-              className="hidden rounded-full bg-sacred-gold px-5 py-2.5 text-[15px] font-semibold leading-none text-celestial-navy shadow-sm transition-all motion-reduce:transition-none hover:bg-sacred-gold/90 hover:shadow-md xl:inline-flex"
+              className="hidden rounded-full bg-sacred-gold px-5 py-2.5 text-[20px] font-semibold leading-none text-celestial-navy shadow-sm transition-all motion-reduce:transition-none hover:bg-sacred-gold/90 hover:shadow-md xl:inline-flex"
             >
               Find My Retreat
             </Link>
@@ -146,23 +146,23 @@ export function Header() {
           <div className="max-h-[min(85vh,calc(100dvh-5rem))] overflow-y-auto overscroll-y-contain px-4 py-5 sm:px-6">
             {mainNav.map(({ href, label }, i) => (
               <Link key={href} ref={i === 0 ? firstMobileLinkRef : undefined} href={href} onClick={() => setMobileOpen(false)}
-                className="block min-h-[44px] rounded-lg px-3 py-3 text-[16px] font-semibold leading-snug text-celestial-navy transition-colors hover:bg-warm-cream active:bg-sage-mist">
+                className="block min-h-[44px] rounded-lg px-3 py-3 text-[20px] font-semibold leading-snug text-celestial-navy transition-colors hover:bg-warm-cream active:bg-sage-mist">
                 {label}
               </Link>
             ))}
-            <p className="mt-2 px-3 pt-1 text-[11px] font-semibold uppercase tracking-wider text-stone-400">Other Services</p>
+            <p className="mt-2 px-3 pt-1 text-[20px] font-semibold uppercase tracking-wider text-stone-400">Other Services</p>
             {otherServices.map(({ href, label }) => (
               <Link key={href} href={href} onClick={() => setMobileOpen(false)}
-                className="block min-h-[44px] rounded-lg px-3 py-3 text-[15px] font-medium leading-snug text-stone-600 transition-colors hover:bg-warm-cream active:bg-sage-mist">
+                className="block min-h-[44px] rounded-lg px-3 py-3 text-[20px] font-medium leading-snug text-stone-600 transition-colors hover:bg-warm-cream active:bg-sage-mist">
                 {label}
               </Link>
             ))}
             <Link href="/contact" onClick={() => setMobileOpen(false)}
-              className="block min-h-[44px] rounded-lg px-3 py-3 text-[16px] font-semibold leading-snug text-celestial-navy transition-colors hover:bg-warm-cream active:bg-sage-mist">
+              className="block min-h-[44px] rounded-lg px-3 py-3 text-[20px] font-semibold leading-snug text-celestial-navy transition-colors hover:bg-warm-cream active:bg-sage-mist">
               Contact
             </Link>
             <Link href="/#search" onClick={() => setMobileOpen(false)}
-              className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-sacred-gold py-3.5 text-[16px] font-semibold text-celestial-navy transition-colors hover:bg-sacred-gold/90 active:bg-sacred-gold/80">
+              className="mt-3 flex min-h-[48px] items-center justify-center rounded-full bg-sacred-gold py-3.5 text-[20px] font-semibold text-celestial-navy transition-colors hover:bg-sacred-gold/90 active:bg-sacred-gold/80">
               Find My Retreat
             </Link>
           </div>

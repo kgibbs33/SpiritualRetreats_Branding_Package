@@ -147,7 +147,7 @@ export default async function FacilitatorProfilePage({ params }: PageProps) {
             <h2 className="text-xs font-semibold uppercase tracking-widest text-stone-400">
               About
             </h2>
-            <p className="mt-2.5 whitespace-pre-line text-[15px] leading-relaxed text-stone-700">
+            <p className="mt-2.5 whitespace-pre-line text-[20px] leading-relaxed text-stone-700">
               {row.bio}
             </p>
           </div>
@@ -175,7 +175,7 @@ export default async function FacilitatorProfilePage({ params }: PageProps) {
         )}
 
         <div className="mt-12 rounded-2xl bg-cream px-6 py-6 text-center">
-          <p className="text-[15px] text-stone-700">
+          <p className="text-[20px] text-stone-700">
             Looking for the right retreat?
           </p>
           <Link

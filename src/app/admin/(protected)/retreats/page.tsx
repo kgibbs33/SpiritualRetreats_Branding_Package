@@ -138,10 +138,10 @@ export default function RetreatsPage() {
                     <td className="py-2 px-2">
                       <div className="flex max-w-[180px] flex-wrap gap-1">
                         {(Array.isArray(r.categories) ? r.categories : []).slice(0, 4).map((t: string) => (
-                          <span key={t} className="rounded-full bg-sage-mist px-2 py-0.5 text-[10px] text-forest-green">{t}</span>
+                          <span key={t} className="rounded-full bg-sage-mist px-2 py-0.5 text-[13px] text-forest-green">{t}</span>
                         ))}
                         {Array.isArray(r.categories) && r.categories.length > 4 && (
-                          <span className="text-[10px] text-stone-400">+{r.categories.length - 4}</span>
+                          <span className="text-[13px] text-stone-400">+{r.categories.length - 4}</span>
                         )}
                         {!Array.isArray(r.categories) || r.categories.length === 0 ? "—" : null}
                       </div>

@@ -177,7 +177,7 @@ export function RetreatListingsToolbar() {
       <div className="mx-auto max-w-7xl px-5 py-3 sm:px-8 sm:py-4">
         {/* Quick picks — horizontal scroll on mobile, wrap on sm+ */}
         <div className="flex items-center justify-between gap-3">
-          <p className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">
+          <p className="shrink-0 text-[20px] font-semibold uppercase tracking-[0.18em] text-stone-400">
             Quick picks
           </p>
           {query.chip ? (

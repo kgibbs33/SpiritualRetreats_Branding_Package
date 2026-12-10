@@ -95,7 +95,7 @@ function Cards({ opts, sel, onPick, cols = "sm:grid-cols-2" }: { opts: Opt[]; se
               <span className="block text-sm font-semibold text-stone-900">{o.label}</span>
               {o.desc && <span className="mt-0.5 block text-xs leading-snug text-stone-500">{o.desc}</span>}
             </span>
-            {on && <span aria-hidden className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] text-white">✓</span>}
+            {on && <span aria-hidden className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[13px] text-white">✓</span>}
           </button>
         );
       })}

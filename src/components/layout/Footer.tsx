@@ -31,7 +31,7 @@ const legalLinks = [
     ];
 
 const headingClass =
-  "text-[11px] font-semibold uppercase tracking-[0.16em] text-forest-green/70";
+  "text-[20px] font-semibold uppercase tracking-[0.16em] text-forest-green/70";
 
 const linkClass =
   "inline-flex text-sm text-stone-600 transition-colors duration-150 hover:text-river-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green/30 focus-visible:ring-offset-2 rounded-sm";
@@ -78,7 +78,7 @@ export function Footer({showLegal = LEGAL_PAGES_VISIBLE}: {showLegal?: boolean})
               <p className={headingClass}>Stay connected</p>
               <h2
                 id="footer-newsletter-heading"
-                className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold text-celestial-navy sm:text-[1.75rem]"
+                className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold text-celestial-navy sm:text-[2.25rem]"
               >
                 Join the global retreat community
               </h2>

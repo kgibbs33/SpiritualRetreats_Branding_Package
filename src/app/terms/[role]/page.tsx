@@ -19,7 +19,7 @@ export default async function RoleTermsPage({params}:{params:Promise<{role:strin
     </nav>
     <div className="space-y-10">{doc.pages.map((page,i)=><section key={i} className="border-b border-stone-200 pb-8">
       <p className="mb-5 text-xs uppercase tracking-wider text-stone-400">Page {i+1} of {doc.pages.length}</p>
-      <div className="space-y-5 text-[15px] leading-7 text-stone-700">{page.split(/\n\s*\n/).map((paragraph,j)=>{
+      <div className="space-y-5 text-[20px] leading-7 text-stone-700">{page.split(/\n\s*\n/).map((paragraph,j)=>{
         if (paragraph.split("\n").some(line=>(line.match(/ {3,}/g)||[]).length>=2)) return <pre key={j} className="max-w-full overflow-x-auto rounded-xl bg-stone-50 p-4 text-xs leading-6">{paragraph}</pre>;
         const text=paragraph.replace(/(?<!\n)\n(?!\n)/g," ").replace(/ {2,}/g," ");
         return /^\d+\. [A-Z]|^Schedule [A-C]:/.test(text)&&text.length<160 ? <h2 key={j} className="pt-2 text-xl font-semibold text-[#104c3b]">{text}</h2>:<p key={j} className="[overflow-wrap:anywhere]">{text}</p>;

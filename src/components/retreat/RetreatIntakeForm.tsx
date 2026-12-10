@@ -232,7 +232,7 @@ function Tile({ option, selected, onClick }: TileProps) {
       {selected && (
         <span
           aria-hidden
-          className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[9px] font-bold text-white leading-none"
+          className="absolute right-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[12px] font-bold text-white leading-none"
         >
           ✓
         </span>
