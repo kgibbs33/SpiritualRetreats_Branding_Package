@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     admin.from("listing_memberships").select("plan, status").eq("submission_id", t.submissionId).maybeSingle(),
   ]);
   if (!sub) return reply({ error: BAD }, 401);
-  return reply({ name: sub.contact_name, title: sub.retreat_title, status: sub.status, plan: "Founding Bronze (free until 31 March 2027)", acceptedAt: draft?.membership_terms_accepted_at ?? null, membership: mem ?? null, terms: VERSION, termsUrl: "/legal/retreat-leaders-terms-v1-30nov2026.pdf" });
+  return reply({ name: sub.contact_name, title: sub.retreat_title, status: sub.status, plan: "Founding Bronze (free until 31 March 2027)", acceptedAt: draft?.membership_terms_accepted_at ?? null, membership: mem ?? null, terms: VERSION, termsUrl: "/legal/retreat-leaders-terms-v1-8dec2026.pdf" });
 }
 
 /** Leader confirms the Founding Bronze membership and the terms. The team then activates it. Nothing is published here and nothing is charged. */
