@@ -21,7 +21,7 @@ export function registrationApprovedEmail(opts: { name: string; retreatTitle: st
 export function listingApprovedEmail(opts: { name: string; retreatTitle: string; membershipUrl: string; founding: boolean }) {
   const subject = "Congratulations: your retreat listing is approved";
   const next = opts.founding
-    ? "As one of our Founding Retreat Leaders you can activate your free Bronze Membership for 2027. Once it is active, your listing goes live automatically."
+    ? "As one of our Founding Retreat Leaders you can activate your free Bronze Membership, free until 31 March 2027. Once it is active, your listing goes live automatically."
     : "To publish your listing, choose and activate your Membership. Once it is active, your listing goes live automatically.";
   const html = wrapBrandedEmail(`
     <p>Hello ${escapeHtml(opts.name)},</p>

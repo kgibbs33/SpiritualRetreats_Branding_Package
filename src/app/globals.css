@@ -45,6 +45,34 @@
   --shadow-card-hover: 0 8px 24px rgba(11, 74, 54, 0.1);
 }
 
+/* Readability (Gordana, 10 Dec 2026): body and heading sizes up ~2 steps.
+   Body sizes shift two Tailwind steps; display sizes scale ~1.25x so hero
+   headings stay proportionate. */
+@theme {
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.5rem;
+  --text-sm: 1.125rem;
+  --text-sm--line-height: 1.625rem;
+  --text-base: 1.25rem;
+  --text-base--line-height: 1.75rem;
+  --text-lg: 1.5rem;
+  --text-lg--line-height: 2rem;
+  --text-xl: 1.875rem;
+  --text-xl--line-height: 2.25rem;
+  --text-2xl: 2.25rem;
+  --text-2xl--line-height: 2.5rem;
+  --text-3xl: 2.35rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.8rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1.05;
+  --text-6xl: 4.7rem;
+  --text-6xl--line-height: 1;
+  --text-7xl: 5.6rem;
+  --text-7xl--line-height: 1;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #061A33;
