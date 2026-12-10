@@ -71,13 +71,13 @@ export function Header() {
       />
 
       <header className="sticky top-0 z-50 border-b border-sage-mist bg-white/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md supports-[backdrop-filter]:bg-white/90">
-        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 py-3 sm:px-6 sm:py-3.5 2xl:flex 2xl:max-w-[90rem] 2xl:justify-between 2xl:gap-x-5 2xl:px-8 2xl:py-4">
+        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 py-3 sm:px-6 sm:py-3.5 2xl:flex 2xl:max-w-[100rem] 2xl:justify-between 2xl:gap-x-4 2xl:px-6 2xl:py-4">
           <Link
             href="/"
             className="group relative col-start-2 flex shrink-0 items-center justify-self-center rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2 2xl:col-auto 2xl:justify-self-auto"
           >
-            <span className="lg:hidden"><BrandLogo variant="emblem" /></span>
-            <span className="hidden lg:inline-flex"><BrandLogo variant="horizontal" /></span>
+            <span className="2xl:hidden"><BrandLogo variant="emblem" /></span>
+            <span className="hidden 2xl:inline-flex"><BrandLogo variant="horizontal" /></span>
           </Link>
 
           <nav className="hidden min-w-0 2xl:flex 2xl:flex-1 2xl:items-center 2xl:justify-center" aria-label="Main">
