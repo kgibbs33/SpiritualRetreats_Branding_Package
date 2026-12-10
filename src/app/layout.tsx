@@ -1,25 +1,18 @@
 import { milestonePreviewEnabled } from "@/lib/retreats/milestone-preview";
 import { LEGAL_PAGES_VISIBLE } from "@/lib/constants";
 import type { Metadata } from "next";
-import { EB_Garamond, Lato } from "next/font/google";
+import { EB_Garamond } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { BRAND_NAME, BRAND_MOTTO, SHORT_DESCRIPTION } from "@/lib/brand";
 
-// ── Fonts: EB Garamond (headings) + Lato (body / nav / buttons / forms) ──
+// ── Fonts: EB Garamond (headings) + system sans (body / nav / buttons / forms) ──
 
 const fontDisplay = EB_Garamond({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   style: ["normal", "italic"],
-  display: "swap",
-});
-
-const fontSans = Lato({
-  variable: "--font-sans-body",
-  subsets: ["latin"],
-  weight: ["400", "700"],
   display: "swap",
 });
 
@@ -72,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fontDisplay.variable} ${fontSans.variable}`}
+      className={fontDisplay.variable}
       suppressHydrationWarning
     >
       <body

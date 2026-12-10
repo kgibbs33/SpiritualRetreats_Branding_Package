@@ -32,8 +32,9 @@
   --color-warm-brown: #8b654d;
   --color-beige: #e1d3c8;
 
-  /* Typography — EB Garamond (headings) + Lato (body/nav/buttons/forms) */
-  --font-sans: var(--font-sans-body), Arial, ui-sans-serif, system-ui, sans-serif;
+  /* Typography — EB Garamond (headings) + system sans for body/nav/buttons/forms.
+     Body stack matches the confirmation email (Gordana, 10 Dec 2026). */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-display: var(--font-display), Georgia, ui-serif, serif;
 
   /* Spacing & radius */
@@ -123,6 +124,6 @@ textarea:focus-visible,
   - Emblem only on light backgrounds (white, cream, sage) — never on
     navy/forest green/photos — handled by BrandLogo component
   - Text links = River teal, underline on hover
-  - No script fonts in body/nav/buttons — Lato for those, EB Garamond for headings
+  - No script fonts in body/nav/buttons — system sans for those, EB Garamond for headings
   - No neon, no black-heavy
 */
