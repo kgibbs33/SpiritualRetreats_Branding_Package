@@ -65,7 +65,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
   const preview = milestonePreviewEnabled();
   const countries = new Set(preview ? milestonePreviewRows.map((r) => r.country) : []);
   const destinations = DESTINATIONS.filter((d) => countries.has(d.name));
-  const h2 = "font-[family-name:var(--font-display)] text-3xl font-semibold text-forest-green sm:text-4xl";
+  const sectionTitleSize = "text-[1.8rem] sm:text-[2.1rem]";
+  const h2 = `font-[family-name:var(--font-display)] ${sectionTitleSize} font-semibold text-forest-green`;
+  const introSize = "text-sm";
   const cta = "inline-flex h-12 items-center rounded-full bg-forest-green px-8 text-sm font-semibold text-white shadow-md transition hover:bg-forest-green/90";
 
   const jsonLd = {
@@ -86,14 +88,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div aria-hidden className="hidden sm:block absolute inset-0 bg-[linear-gradient(90deg,rgba(8,32,24,0.82)_0%,rgba(8,32,24,0.6)_40%,rgba(8,32,24,0.05)_70%)]" />
         <div className="relative mx-auto flex min-h-[34rem] max-w-7xl items-center px-5 py-16 sm:px-8 lg:min-h-[80vh] lg:px-10">
           <div className="max-w-[36rem] text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/90">Transformational retreats worldwide</p>
-            <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl font-medium leading-[1.05] tracking-tight text-white lg:text-7xl">
+            <p className="font-[family-name:var(--font-display)] text-[clamp(2.3rem,5vw,4.25rem)] font-semibold leading-[1.04] tracking-tight text-white/90 min-[1100px]:whitespace-nowrap">Transformational retreats worldwide</p>
+            <h1 className="mt-4 font-[family-name:var(--font-display)] text-2xl font-medium leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
               {ideal ? "Find your ideal retreat." : "Leave the noise behind."}
             </h1>
-            <p className="mt-3 font-[family-name:var(--font-display)] text-2xl italic leading-snug text-[#E8B84A] lg:text-4xl">
+            <p className="mt-3 font-[family-name:var(--font-display)] text-xl italic leading-tight text-[#E8B84A] sm:text-2xl lg:text-3xl">
               {ideal ? "Leave the noise behind. Return to what matters." : "Return to what matters."}
             </p>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/90 lg:text-xl">
+            <p className="mt-6 max-w-xl text-[1.0625rem] leading-[1.27] text-white/90">
               Discover your ideal retreat in some of the world&apos;s most inspiring places. Reconnect with yourself, restore your balance and explore meaningful experiences that speak to your soul.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -110,8 +112,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-5 pb-6 sm:px-8 lg:px-10">
           <div id="search" className="relative z-10 -mt-10 scroll-mt-24 rounded-2xl border border-sage-mist bg-warm-cream p-5 shadow-xl sm:-mt-16 sm:p-7">
-            <p className="font-[family-name:var(--font-display)] text-2xl font-semibold text-celestial-navy">Your journey starts here.</p>
-            <p className="mb-4 text-sm text-stone-600">Find an experience that feels right for you.</p>
+            <p className={`font-[family-name:var(--font-display)] ${sectionTitleSize} font-semibold text-celestial-navy`}>Your journey starts here.</p>
+            <p className={`${introSize} mb-4 text-stone-600`}>Find an experience that feels right for you.</p>
             <RetreatSearchBar />
           </div>
         </div>
@@ -121,7 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="bg-warm-cream/40 py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <h2 className={h2}>What is your soul calling for?</h2>
-          <p className="mt-3 max-w-2xl text-stone-600">
+          <p className={`${introSize} mt-3 max-w-2xl text-stone-600`}>
             Sometimes we need space to breathe. Sometimes we seek clarity, connection or a new beginning. Start with how you want to feel.
           </p>
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -155,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8B5E1A]">Featured retreats</p>
           <h2 className={`${h2} mt-2`}>Your next meaningful experience awaits.</h2>
-          <p className="mt-3 text-stone-600">
+          <p className={`${introSize} mt-3 text-stone-600`}>
             From peaceful mountain sanctuaries to sun-drenched coastal escapes, step away from the everyday and reconnect with what matters.
           </p>
           <div className="mt-6 hidden lg:block">
@@ -193,7 +195,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="grid gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.6fr_1fr] lg:px-12">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#E8B84A]">Not sure where to begin?</p>
-              <h2 id="flp-title" className="mt-2 font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">Find Your Light Path</h2>
+              <h2 id="flp-title" className={`mt-2 font-[family-name:var(--font-display)] ${sectionTitleSize} font-medium`}>Find Your Light Path</h2>
               <p className="mt-2 font-[family-name:var(--font-display)] text-xl italic text-[#E8B84A]">Personal guidance to discover the right retreat for you.</p>
               <p className="mt-3 text-white/90">Answer a few simple questions and a member of our team will personally explore retreat experiences that may suit you.</p>
               <Link href="/retreat-discovery-form" className="mt-6 inline-flex h-12 items-center rounded-full bg-sacred-gold px-8 text-sm font-semibold text-celestial-navy shadow-md transition hover:bg-sacred-gold/90">Help me find my retreat →</Link>
@@ -212,7 +214,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <section id="destinations" className="scroll-mt-20 bg-warm-cream/40 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
             <h2 className={h2}>Beautiful places. Meaningful journeys.</h2>
-            <p className="mt-3 max-w-2xl text-stone-600">From tropical coasts to ancient mountain landscapes, explore the places where we currently have retreat listings.</p>
+            <p className={`${introSize} mt-3 max-w-2xl text-stone-600`}>From tropical coasts to ancient mountain landscapes, explore the places where we currently have retreat listings.</p>
             <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {destinations.map((d) => (
                 <Link key={d.name} href={`/retreat-listings?destination=${encodeURIComponent(d.name)}`} className="group overflow-hidden rounded-2xl border border-sage-mist bg-white transition hover:shadow-lg">
@@ -232,8 +234,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h2 className={h2}>More than a getaway. A journey back to yourself.</h2>
-          <p className="mt-5 text-lg leading-relaxed text-stone-700">
-            The most meaningful journeys are not always about how far we travel, but how deeply we reconnect with ourselves. Light Path Retreats brings together inspiring experiences, beautiful spaces and retreat leaders who share a belief in meaningful connection.</p><p className="mt-4 text-lg leading-relaxed text-stone-700">Whether you are seeking stillness, spiritual exploration, personal growth or simply a moment to breathe, we are here to help you discover a retreat that feels right for you.
+          <p className={`${introSize} mt-5 leading-relaxed text-stone-700`}>
+            The most meaningful journeys are not always about how far we travel, but how deeply we reconnect with ourselves. Light Path Retreats brings together inspiring experiences, beautiful spaces and retreat leaders who share a belief in meaningful connection.</p><p className={`${introSize} mt-4 leading-relaxed text-stone-700`}>Whether you are seeking stillness, spiritual exploration, personal growth or simply a moment to breathe, we are here to help you discover a retreat that feels right for you.
           </p>
           <p className="mt-4 font-[family-name:var(--font-display)] text-xl italic text-[#8B5E1A]">Find your path. At your own pace.</p>
           <div className="mt-10 grid grid-cols-2 gap-6 text-center lg:grid-cols-4 lg:divide-x lg:divide-sage-mist">
@@ -254,7 +256,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <section className="bg-warm-cream/40 py-14 sm:py-16">
         <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
           <h2 className={h2}>Inspiration for wherever life takes you.</h2>
-          <p className="mt-4 text-stone-700">
+          <p className={`${introSize} mt-4 text-stone-700`}>
             Guides and stories to help you choose a retreat that is right for you are coming. Your journey does not have to begin with a plane ticket. Sometimes it begins with a little inspiration.
           </p>
           <Link href="/education" className="mt-6 inline-block text-sm font-semibold text-forest-green underline">Join the waitlist for the Light Path Journal</Link>
@@ -264,9 +266,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       {/* 8 Final invitation */}
       <section className="bg-forest-green py-16 text-center text-warm-cream sm:py-20">
         <div className="mx-auto max-w-2xl px-5 sm:px-8">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold sm:text-4xl">Perhaps it&apos;s time to make space for you.</h2>
-          <p className="mt-3 font-[family-name:var(--font-display)] italic text-[#f0cd7a]">A new perspective. A deeper connection. A meaningful beginning.</p>
-          <p className="mt-4 text-warm-cream/85">Whatever you are searching for, your next journey starts with a single step.</p>
+          <h2 className={`font-[family-name:var(--font-display)] ${sectionTitleSize} font-semibold`}>Perhaps it&apos;s time to make space for you.</h2>
+          <p className={`${introSize} mt-3 font-[family-name:var(--font-display)] italic text-[#f0cd7a]`}>A new perspective. A deeper connection. A meaningful beginning.</p>
+          <p className={`${introSize} mt-4 text-warm-cream/85`}>Whatever you are searching for, your next journey starts with a single step.</p>
           <a href="#search" className="mt-8 inline-flex h-14 items-center justify-center rounded-full bg-sacred-gold px-10 text-base font-semibold text-celestial-navy shadow-md transition hover:bg-sacred-gold/90">Find my retreat</a>
         </div>
       </section>
@@ -276,7 +278,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#8B5E1A]">Grow with Light Path</p>
           <h2 className={`${h2} mt-2 text-center`}>Together, we create meaningful experiences.</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-stone-600">
+          <p className={`${introSize} mx-auto mt-3 max-w-2xl text-center text-stone-600`}>
             Are you a retreat leader, venue owner or facilitator? Join our growing retreat community and share what makes your work extraordinary.
           </p>
           <div className="mt-10 divide-y divide-sage-mist rounded-2xl border border-sage-mist">

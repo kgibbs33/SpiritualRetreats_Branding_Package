@@ -30,27 +30,29 @@ const legalLinks = [
       { href: "/cookies", label: "Cookie Policy" },
     ];
 
-const headingClass =
-  "text-[20px] font-semibold uppercase tracking-[0.16em] text-forest-green/70";
+const headingStyle = "font-semibold uppercase tracking-[0.16em] text-forest-green/70";
+const headingClass = `text-[20px] ${headingStyle}`;
 
 const linkClass =
-  "inline-flex text-sm text-stone-600 transition-colors duration-150 hover:text-river-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green/30 focus-visible:ring-offset-2 rounded-sm";
+  "inline-flex text-stone-600 transition-colors duration-150 hover:text-river-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-green/30 focus-visible:ring-offset-2 rounded-sm";
 
 function FooterNavGroup({
   title,
   links,
+  compactType = false,
 }: {
   title: string;
+  compactType?: boolean;
   links: readonly { href: string; label: string }[];
 }) {
   if (links.length === 0) return null;
   return (
     <nav aria-label={title}>
-      <h3 className={headingClass}>{title}</h3>
+      <h3 className={`${headingStyle} ${compactType ? "text-sm" : "text-[20px]"}`}>{title}</h3>
       <ul className="mt-3 space-y-2.5">
         {links.map(({ href, label }) => (
           <li key={href}>
-            <Link href={href} className={linkClass}>
+            <Link href={href} className={`${linkClass} ${compactType ? "text-[0.85rem]" : "text-sm"}`}>
               {label}
             </Link>
           </li>
@@ -131,10 +133,10 @@ export function Footer({showLegal = LEGAL_PAGES_VISIBLE}: {showLegal?: boolean})
               </p>
             </div>
 
-            <FooterNavGroup title="Explore" links={exploreLinks} />
-            <FooterNavGroup title="Create" links={createLinks} />
-            <FooterNavGroup title="Company" links={companyLinks} />
-            <FooterNavGroup title="Legal" links={showLegal ? legalLinks : []} />
+            <FooterNavGroup compactType={pathname === "/"} title="Explore" links={exploreLinks} />
+            <FooterNavGroup compactType={pathname === "/"} title="Create" links={createLinks} />
+            <FooterNavGroup compactType={pathname === "/"} title="Company" links={companyLinks} />
+            <FooterNavGroup compactType={pathname === "/"} title="Legal" links={showLegal ? legalLinks : []} />
           </div>
         </div>
       </div>
